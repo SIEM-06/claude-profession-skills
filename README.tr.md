@@ -19,7 +19,7 @@ Hedef, her meslek için profesyonel düzeyde bir skill. Yenileri düzenli olarak
 | [**Bedside**](skills/bedside-doctor/) | Tıp | Sağlık sorularını bir hekimin yöntemiyle ele alır: önce triyaj, odaklı öykü, "en olası" ve "atlanmaması gereken" ayrımı, net bir plan ve açık bir güvenlik ağı. | [EN](skills/bedside-doctor/README.md) · [TR](skills/bedside-doctor/README.tr.md) |
 
 > [!WARNING]
-> **Bedside (doktor skill'i): hiçbir hekim tarafından incelenmedi.** Hekim olmayan biri tarafından yapay zeka yardımıyla yazıldı ve klinik olarak doğrulanmadı. Tıbbi cihaz değildir, tanı koymaz, tedavi etmez; doktorun, eczacının veya acil servisin yerini tutmaz. Acil durumda bulunduğunuz ülkenin acil numarasını arayın (Türkiye'de 112). Kullanmadan önce [SORUMLULUK REDDİ](skills/bedside-doctor/DISCLAIMER.tr.md) metnini okuyun.
+> **Bedside (doktor skill'i): hiçbir hekim tarafından incelenmedi.** Hekim olmayan biri tarafından yapay zeka yardımıyla yazıldı ve klinik olarak doğrulanmadı. Tıbbi cihaz değildir, tanı koymaz, tedavi etmez; doktorun, eczacının veya acil servisin yerini tutmaz. Acil durumda bulunduğunuz ülkenin acil numarasını arayın (Türkiye'de 112). Kullanmadan önce [Yasal uyarı](skills/bedside-doctor/DISCLAIMER.tr.md) metnini okuyun.
 
 HR Partner skill'i genel rehberlik verir, hukuki danışmanlık değildir. Hukuki sonucu olan kararları yetkin bir yerel danışmana kontrol ettirin.
 
