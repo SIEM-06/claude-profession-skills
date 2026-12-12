@@ -1,0 +1,39 @@
+{
+  "name": "siem-skills",
+  "description": "Claude skills by Arda Furkan Deveci (SIEM-06): profession skills, Fresh Code, Prompt Engineer and Turkish Law",
+  "owner": {
+    "name": "Arda Furkan Deveci",
+    "url": "https://github.com/SIEM-06"
+  },
+  "plugins": [
+    {
+      "name": "profession-skills",
+      "source": "./",
+      "description": "Skills that make Claude work like an experienced AI engineer, AI designer, HR business partner or careful physician. English and Turkish."
+    },
+    {
+      "name": "fresh-code",
+      "source": {
+        "source": "github",
+        "repo": "SIEM-06/fresh-code-skill"
+      },
+      "description": "Makes Claude check the latest stable versions and current APIs of libraries, frameworks and tools before it writes code."
+    },
+    {
+      "name": "prompt-engineer",
+      "source": {
+        "source": "github",
+        "repo": "SIEM-06/prompt-engineer-skill"
+      },
+      "description": "Turns rough ideas into Master Prompts tailored to the target AI tool: Claude, GPT, Gemini, Midjourney, Cursor and more."
+    },
+    {
+      "name": "turkish-law",
+      "source": {
+        "source": "github",
+        "repo": "SIEM-06/turkish-law-skill"
+      },
+      "description": "Turkish consumer and tenancy law with source verification, concrete deadlines and petition templates. Not legal advice."
+    }
+  ]
+}

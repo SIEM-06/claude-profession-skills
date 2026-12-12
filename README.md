@@ -36,7 +36,15 @@ The HR Partner skill gives general guidance, not legal advice. Have decisions wi
 
 Each skill is a self-contained folder. Install only the ones you want.
 
-**Claude Code**
+**Claude Code plugin (one command, installs all four skills)**
+
+```text
+/plugin install profession-skills --marketplace SIEM-06/claude-profession-skills
+```
+
+Or add the marketplace once and install from it: `/plugin marketplace add SIEM-06/claude-profession-skills`, then `/plugin install profession-skills@siem-skills`. The same marketplace also lists my other skills: `fresh-code`, `prompt-engineer` and `turkish-law`.
+
+**Claude Code (manual copy)**
 
 ```bash
 git clone https://github.com/SIEM-06/claude-profession-skills.git
@@ -59,6 +67,7 @@ cp -r skills/bedside-doctor ~/.claude/skills/bedside-doctor
 ## Repository layout
 
 ```text
+.claude-plugin/             Plugin manifest and marketplace file (Claude Code)
 skills/
   <skill-id>/              One folder per profession, named after the skill id
     SKILL.md               The skill itself (English)

@@ -36,7 +36,15 @@ HR Partner skill'i genel rehberlik verir, hukuki danışmanlık değildir. Hukuk
 
 Her skill kendi başına eksiksiz bir klasördür. Yalnızca istediklerinizi kurun.
 
-**Claude Code**
+**Claude Code eklentisi (tek komut, dört skill'in hepsini kurar)**
+
+```text
+/plugin install profession-skills --marketplace SIEM-06/claude-profession-skills
+```
+
+Ya da marketplace'i bir kez ekleyip oradan kurun: `/plugin marketplace add SIEM-06/claude-profession-skills`, ardından `/plugin install profession-skills@siem-skills`. Aynı marketplace diğer skill'lerimi de listeler: `fresh-code`, `prompt-engineer` ve `turkish-law`.
+
+**Claude Code (elle kopyalama)**
 
 ```bash
 git clone https://github.com/SIEM-06/claude-profession-skills.git
@@ -59,6 +67,7 @@ cp -r skills/bedside-doctor/tr ~/.claude/skills/bedside-doktor
 ## Depo yapısı
 
 ```text
+.claude-plugin/             Eklenti tanımı ve marketplace dosyası (Claude Code)
 skills/
   <skill-id>/              Her meslek için, skill kimliğiyle adlandırılmış bir klasör
     SKILL.md               Skill'in kendisi (İngilizce)
