@@ -17,11 +17,35 @@ The goal is a professional-grade skill for every profession. New ones are added 
 | [**AI Designer**](skills/ai-designer/) | AI product and generative design | Designs AI product experiences (chatbots, copilots, agents) with full state tables and autonomy rules, art-directs generative production with reusable prompt systems, and critiques existing work. | [EN](skills/ai-designer/README.md) · [TR](skills/ai-designer/README.tr.md) |
 | [**HR Partner**](skills/hr-partner/) | Human resources | Recruiting, performance, employee relations, compensation, and policy. Asks where the employee works before giving legally sensitive advice and never assumes a country's employment law. | [EN](skills/hr-partner/README.md) · [TR](skills/hr-partner/README.tr.md) |
 | [**Bedside**](skills/bedside-doctor/) | Medicine | Handles health questions with a physician's method: triage first, a focused history, "most likely" versus "must not miss", a clear plan, and explicit safety-netting. | [EN](skills/bedside-doctor/README.md) · [TR](skills/bedside-doctor/README.tr.md) |
+| [**General Manager**](skills/general-manager/) | General management | Learns the business and its numbers, diagnoses before prescribing, recommends one option with a decision memo, sets few goals with owners and budgets, and reviews other people's or agents' work against a quality bar. | [EN](skills/general-manager/README.md) · [TR](skills/general-manager/README.tr.md) |
+| [**General Coordinator**](skills/general-coordinator/) | Coordination / chief of staff | Routes every request to one owner with a definition of done and a date, runs the meeting rhythm, keeps the decision log and action tracker, and rolls all projects into one honest status page. | [EN](skills/general-coordinator/README.md) · [TR](skills/general-coordinator/README.tr.md) |
+| [**Project Coordinator**](skills/project-coordinator/) | Project coordination | Writes the charter, breaks work down, builds a schedule from estimates and dependencies, tracks verified deliverables, manages risks and change requests, and writes two-minute status reports. | [EN](skills/project-coordinator/README.md) · [TR](skills/project-coordinator/README.tr.md) |
+| [**Marketing Manager**](skills/marketing-manager/) | Marketing | Starts from the business goal and the customer, chooses a target and a position before any channel, builds the message house, splits the budget, briefs specialists, and reports what the business gained. | [EN](skills/marketing-manager/README.md) · [TR](skills/marketing-manager/README.tr.md) |
+| [**Social Media Manager**](skills/social-media-manager/) | Organic social media | Gives each platform a job, builds content pillars and a sustainable calendar, writes platform-native posts and scripts, handles replies, complaints, and crises, and learns from the numbers weekly. | [EN](skills/social-media-manager/README.md) · [TR](skills/social-media-manager/README.tr.md) |
+| [**Advertising Manager**](skills/advertising-manager/) | Paid media | Does the unit economics first, builds measurement before launch, keeps account structure simple, plans creative tests, optimises on a rhythm with rules, and never changes spend without approval. | [EN](skills/advertising-manager/README.md) · [TR](skills/advertising-manager/README.tr.md) |
+| [**Software Developer**](skills/software-developer/) | Software development | Reads the codebase before writing, makes the smallest change that works, writes tests with it, proves it by running it, and reports honestly what was and was not verified. | [EN](skills/software-developer/README.md) · [TR](skills/software-developer/README.tr.md) |
 
 > [!WARNING]
 > **Bedside (the doctor skill): no physician has reviewed it.** It was written by a non-physician with AI assistance and has not been clinically validated. It is not a medical device, it does not diagnose or treat, and it is not a substitute for a doctor, a pharmacist, or emergency services. In an emergency, call your local emergency number. Read its [DISCLAIMER](skills/bedside-doctor/DISCLAIMER.md) before using it.
 
 The HR Partner skill gives general guidance, not legal advice. Have decisions with legal consequences checked by a qualified local adviser.
+
+## The office: seven roles that work as a team
+
+Seven of the skills are office roles designed to be used together as a team of agents: a General Manager who sets direction and reviews, a General Coordinator who keeps every project in step, a Project Coordinator per project, a Marketing Manager who directs a Social Media Manager and an Advertising Manager, and a Software Developer.
+
+```text
+Owner (the human; final say on money, people, legal matters, anything public)
+└─ General Manager
+   ├─ General Coordinator
+   │  └─ Project Coordinator
+   ├─ Marketing Manager
+   │  ├─ Social Media Manager
+   │  └─ Advertising Manager
+   └─ Software Developer
+```
+
+Each one works alone as an ordinary skill. What makes them a team is a shared file, `references/team-protocol.md`, that every role carries: how to receive a brief, when delegating to sub-agents pays off and when it does not, a brief template, how to review returned work, a quality gate nothing leaves without passing, how to report upward, and the list of things that always go to the human owner (spending, publishing, deleting, anything legal). The [HR Partner](skills/hr-partner/) skill fits the same office for people matters.
 
 ## What the skills have in common
 
@@ -36,7 +60,7 @@ The HR Partner skill gives general guidance, not legal advice. Have decisions wi
 
 Each skill is a self-contained folder. Install only the ones you want.
 
-**Claude Code plugin (one command, installs all four skills)**
+**Claude Code plugin (one command, installs all eleven skills)**
 
 ```text
 /plugin install profession-skills --marketplace SIEM-06/claude-profession-skills
@@ -55,6 +79,12 @@ cp -r skills/ai-engineer    ~/.claude/skills/ai-engineer
 cp -r skills/ai-designer    ~/.claude/skills/ai-designer
 cp -r skills/hr-partner     ~/.claude/skills/hr-partner
 cp -r skills/bedside-doctor ~/.claude/skills/bedside-doctor
+
+# the office roles
+for s in general-manager general-coordinator project-coordinator \
+         marketing-manager social-media-manager advertising-manager software-developer; do
+  cp -r "skills/$s" ~/.claude/skills/"$s"
+done
 ```
 
 **Claude app (claude.ai / desktop)**

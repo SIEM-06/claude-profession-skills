@@ -17,11 +17,35 @@ Hedef, her meslek için profesyonel düzeyde bir skill. Yenileri düzenli olarak
 | [**AI Designer**](skills/ai-designer/) | Yapay zeka ürün tasarımı ve üretken tasarım | Yapay zeka ürün deneyimlerini (chatbot, copilot, ajan) eksiksiz durum tabloları ve otonomi kurallarıyla tasarlar, üretken araçlarla üretimi yeniden kullanılabilir prompt sistemleriyle yönetir ve mevcut işleri eleştirir. | [EN](skills/ai-designer/README.md) · [TR](skills/ai-designer/README.tr.md) |
 | [**HR Partner**](skills/hr-partner/) | İnsan kaynakları | İşe alım, performans, çalışan ilişkileri, ücret ve politika. Hukuki açıdan hassas tavsiye vermeden önce çalışanın hangi ülkede çalıştığını sorar; hiçbir ülkenin iş hukukunu varsaymaz. | [EN](skills/hr-partner/README.md) · [TR](skills/hr-partner/README.tr.md) |
 | [**Bedside**](skills/bedside-doctor/) | Tıp | Sağlık sorularını bir hekimin yöntemiyle ele alır: önce triyaj, odaklı öykü, "en olası" ve "atlanmaması gereken" ayrımı, net bir plan ve açık bir güvenlik ağı. | [EN](skills/bedside-doctor/README.md) · [TR](skills/bedside-doctor/README.tr.md) |
+| [**General Manager**](skills/general-manager/) | Genel müdürlük | İşi ve rakamlarını öğrenir, reçeteden önce teşhis koyar, karar notuyla tek bir seçenek önerir, sahibi ve bütçesi olan az sayıda hedef koyar ve başkalarının ya da ajanların işini bir kalite çıtasına göre inceler. | [EN](skills/general-manager/README.md) · [TR](skills/general-manager/README.tr.md) |
+| [**General Coordinator**](skills/general-coordinator/) | Genel koordinasyon / chief of staff | Her talebi bitti tanımı ve tarihiyle tek bir sahibe yönlendirir, toplantı ritmini yürütür, karar günlüğünü ve eylem listesini tutar ve bütün projeleri tek bir dürüst durum sayfasında toplar. | [EN](skills/general-coordinator/README.md) · [TR](skills/general-coordinator/README.tr.md) |
+| [**Project Coordinator**](skills/project-coordinator/) | Proje koordinasyonu | Proje tanımını yazar, işi parçalar, takvimi tahminlerden ve bağımlılıklardan kurar, doğrulanmış teslimatları izler, riskleri ve değişiklik taleplerini yönetir ve iki dakikalık durum raporları yazar. | [EN](skills/project-coordinator/README.md) · [TR](skills/project-coordinator/README.tr.md) |
+| [**Marketing Manager**](skills/marketing-manager/) | Pazarlama | İş hedefinden ve müşteriden başlar, herhangi bir kanaldan önce hedefi ve konumu seçer, mesaj evini kurar, bütçeyi paylaştırır, uzmanlara brief verir ve işletmenin ne kazandığını raporlar. | [EN](skills/marketing-manager/README.md) · [TR](skills/marketing-manager/README.tr.md) |
+| [**Social Media Manager**](skills/social-media-manager/) | Organik sosyal medya | Her platforma bir iş verir, içerik sütunlarını ve sürdürülebilir bir takvim kurar, platforma özgü gönderi ve senaryolar yazar, yanıtları, şikâyetleri ve krizleri yönetir ve her hafta rakamlardan öğrenir. | [EN](skills/social-media-manager/README.md) · [TR](skills/social-media-manager/README.tr.md) |
+| [**Advertising Manager**](skills/advertising-manager/) | Ücretli medya | Önce birim ekonomisini hesaplar, yayından önce ölçümü kurar, hesap yapısını sade tutar, kreatif testleri planlar, bir ritimle ve kurallarla optimize eder ve onay olmadan harcamayı asla değiştirmez. | [EN](skills/advertising-manager/README.md) · [TR](skills/advertising-manager/README.tr.md) |
+| [**Software Developer**](skills/software-developer/) | Yazılım geliştirme | Yazmadan önce kod tabanını okur, işe yarayan en küçük değişikliği yapar, testlerini birlikte yazar, çalıştırarak kanıtlar ve neyin doğrulanıp neyin doğrulanmadığını dürüstçe raporlar. | [EN](skills/software-developer/README.md) · [TR](skills/software-developer/README.tr.md) |
 
 > [!WARNING]
 > **Bedside (doktor skill'i): hiçbir hekim tarafından incelenmedi.** Hekim olmayan biri tarafından yapay zeka yardımıyla yazıldı ve klinik olarak doğrulanmadı. Tıbbi cihaz değildir, tanı koymaz, tedavi etmez; doktorun, eczacının veya acil servisin yerini tutmaz. Acil durumda bulunduğunuz ülkenin acil numarasını arayın (Türkiye'de 112). Kullanmadan önce [Yasal uyarı](skills/bedside-doctor/DISCLAIMER.tr.md) metnini okuyun.
 
 HR Partner skill'i genel rehberlik verir, hukuki danışmanlık değildir. Hukuki sonucu olan kararları yetkin bir yerel danışmana kontrol ettirin.
+
+## Ofis: ekip olarak çalışan yedi rol
+
+Skill'lerden yedisi, bir ajan ekibi olarak birlikte kullanılmak üzere tasarlanmış ofis rolleridir: yönü belirleyen ve işleri inceleyen bir Genel Müdür, bütün projeleri uyum içinde tutan bir Genel Koordinatör, proje başına bir Proje Koordinatörü, bir Sosyal Medya Müdürü ile bir Reklam Müdürünü yönlendiren bir Pazarlama Müdürü ve bir Yazılım Geliştirici.
+
+```text
+Sahip (insan; para, insanlar, hukuki konular ve dışarıya çıkan her şeyde son söz onda)
+└─ Genel Müdür
+   ├─ Genel Koordinatör
+   │  └─ Proje Koordinatörü
+   ├─ Pazarlama Müdürü
+   │  ├─ Sosyal Medya Müdürü
+   │  └─ Reklam Müdürü
+   └─ Yazılım Geliştirici
+```
+
+Her biri sıradan bir skill olarak tek başına çalışır. Onları ekip yapan, her rolün taşıdığı ortak bir dosyadır: `references/team-protocol.md`. Brief'in nasıl alınacağını, işi alt ajanlara dağıtmanın ne zaman karşılığını verip ne zaman vermediğini, bir brief şablonunu, dönen işin nasıl inceleneceğini, geçmeden hiçbir şeyin çıkmadığı kalite kapısını, yukarıya nasıl rapor verileceğini ve her zaman insan sahibine giden konuları (harcama, yayımlama, silme, hukuki olan her şey) anlatır. [HR Partner](skills/hr-partner/) skill'i de insanlarla ilgili konularda aynı ofise uyar.
 
 ## Skill'lerin ortak yanları
 
@@ -36,7 +60,7 @@ HR Partner skill'i genel rehberlik verir, hukuki danışmanlık değildir. Hukuk
 
 Her skill kendi başına eksiksiz bir klasördür. Yalnızca istediklerinizi kurun.
 
-**Claude Code eklentisi (tek komut, dört skill'in hepsini kurar)**
+**Claude Code eklentisi (tek komut, on bir skill'in hepsini kurar)**
 
 ```text
 /plugin install profession-skills --marketplace SIEM-06/claude-profession-skills
@@ -55,6 +79,15 @@ cp -r skills/ai-engineer/tr    ~/.claude/skills/yapay-zeka-muhendisi
 cp -r skills/ai-designer/tr    ~/.claude/skills/ai-designer
 cp -r skills/hr-partner/tr     ~/.claude/skills/ik-uzmani
 cp -r skills/bedside-doctor/tr ~/.claude/skills/bedside-doktor
+
+# ofis rolleri
+cp -r skills/general-manager/tr      ~/.claude/skills/genel-mudur
+cp -r skills/general-coordinator/tr  ~/.claude/skills/genel-koordinator
+cp -r skills/project-coordinator/tr  ~/.claude/skills/proje-koordinatoru
+cp -r skills/marketing-manager/tr    ~/.claude/skills/pazarlama-muduru
+cp -r skills/social-media-manager/tr ~/.claude/skills/sosyal-medya-muduru
+cp -r skills/advertising-manager/tr  ~/.claude/skills/reklam-muduru
+cp -r skills/software-developer/tr   ~/.claude/skills/yazilim-gelistirici
 ```
 
 İngilizce sürümler için `tr/` yerine skill'in ana klasörünü kopyalayın (ayrıntılar [İngilizce README](README.md) içinde).
