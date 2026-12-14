@@ -43,6 +43,9 @@ Maintain a one-page table of who owns what. Example for the default office:
 | Market research, positioning, campaign plans, marketing budget | Marketing Manager | to Social Media and Advertising for execution |
 | Organic content, community replies, social calendar | Social Media Manager | to Marketing for messaging, to Developer for landing pages |
 | Paid campaigns, tracking of ads, media budget pacing | Advertising Manager | to Developer for tracking setup, to Social for creative that already works |
+| Budget, cash, invoices and payments, pricing checks, financial reports | Finance Manager | to the General Manager for budget decisions, to Sales for collections on accounts |
+| Prospects, deals, proposals, pipeline, forecast, renewals | Sales Manager | to Finance for discount limits, to Customer Support for handover |
+| Customer questions, complaints, refunds, help articles, product feedback | Customer Support Manager | to Developer for bug reports, to Finance for refunds, to Sales for account signals |
 | Product, website, integrations, bugs, data pipelines | Software Developer | to Marketing for copy, to the coordinator for release timing |
 | Hiring, people matters | HR Partner or the human owner | |
 

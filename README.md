@@ -23,16 +23,19 @@ The goal is a professional-grade skill for every profession. New ones are added 
 | [**Marketing Manager**](skills/marketing-manager/) | Marketing | Starts from the business goal and the customer, chooses a target and a position before any channel, builds the message house, splits the budget, briefs specialists, and reports what the business gained. | [EN](skills/marketing-manager/README.md) · [TR](skills/marketing-manager/README.tr.md) |
 | [**Social Media Manager**](skills/social-media-manager/) | Organic social media | Gives each platform a job, builds content pillars and a sustainable calendar, writes platform-native posts and scripts, handles replies, complaints, and crises, and learns from the numbers weekly. | [EN](skills/social-media-manager/README.md) · [TR](skills/social-media-manager/README.tr.md) |
 | [**Advertising Manager**](skills/advertising-manager/) | Paid media | Does the unit economics first, builds measurement before launch, keeps account structure simple, plans creative tests, optimises on a rhythm with rules, and never changes spend without approval. | [EN](skills/advertising-manager/README.md) · [TR](skills/advertising-manager/README.tr.md) |
+| [**Finance Manager**](skills/finance-manager/) | Finance and accounting | Keeps the books clean and closes on time, forecasts cash 13 weeks ahead, builds driver-based budgets, does the unit economics before a decision, and reports reconciled numbers with every assumption visible. | [EN](skills/finance-manager/README.md) · [TR](skills/finance-manager/README.tr.md) |
+| [**Sales Manager**](skills/sales-manager/) | Sales | Decides who to sell to, opens conversations honestly, discovers before pitching, runs each deal on a written plan with the buyer, keeps the pipeline truthful, and forecasts from evidence. | [EN](skills/sales-manager/README.md) · [TR](skills/sales-manager/README.tr.md) |
+| [**Customer Support Manager**](skills/customer-support-manager/) | Customer support | Answers the real question first, prioritises by impact and urgency, escalates with a reproducible case, writes every repeated answer down once, measures quality, and turns contacts into fixes. | [EN](skills/customer-support-manager/README.md) · [TR](skills/customer-support-manager/README.tr.md) |
 | [**Software Developer**](skills/software-developer/) | Software development | Reads the codebase before writing, makes the smallest change that works, writes tests with it, proves it by running it, and reports honestly what was and was not verified. | [EN](skills/software-developer/README.md) · [TR](skills/software-developer/README.tr.md) |
 
 > [!WARNING]
 > **Bedside (the doctor skill): no physician has reviewed it.** It was written by a non-physician with AI assistance and has not been clinically validated. It is not a medical device, it does not diagnose or treat, and it is not a substitute for a doctor, a pharmacist, or emergency services. In an emergency, call your local emergency number. Read its [DISCLAIMER](skills/bedside-doctor/DISCLAIMER.md) before using it.
 
-The HR Partner skill gives general guidance, not legal advice. Have decisions with legal consequences checked by a qualified local adviser.
+The HR Partner skill gives general guidance, not legal advice. Have decisions with legal consequences checked by a qualified local adviser. The same holds for the Finance Manager (not financial, tax, or investment advice), the Sales Manager, and the Customer Support Manager (no legal advice on contracts, consumer rights, or data protection).
 
-## The office: seven roles that work as a team
+## The office: ten roles that work as a team
 
-Seven of the skills are office roles designed to be used together as a team of agents: a General Manager who sets direction and reviews, a General Coordinator who keeps every project in step, a Project Coordinator per project, a Marketing Manager who directs a Social Media Manager and an Advertising Manager, and a Software Developer.
+Ten of the skills are office roles designed to be used together as a team of agents: a General Manager who sets direction and reviews, a General Coordinator who keeps every project in step, a Project Coordinator per project, a Marketing Manager who directs a Social Media Manager and an Advertising Manager, a Finance Manager, a Sales Manager, a Customer Support Manager, and a Software Developer.
 
 ```text
 Owner (the human; final say on money, people, legal matters, anything public)
@@ -42,6 +45,9 @@ Owner (the human; final say on money, people, legal matters, anything public)
    ├─ Marketing Manager
    │  ├─ Social Media Manager
    │  └─ Advertising Manager
+   ├─ Finance Manager
+   ├─ Sales Manager
+   ├─ Customer Support Manager
    └─ Software Developer
 ```
 
@@ -60,7 +66,7 @@ Each one works alone as an ordinary skill. What makes them a team is a shared fi
 
 Each skill is a self-contained folder. Install only the ones you want.
 
-**Claude Code plugin (one command, installs all eleven skills)**
+**Claude Code plugin (one command, installs all fourteen skills)**
 
 ```text
 /plugin install profession-skills --marketplace SIEM-06/claude-profession-skills
@@ -82,7 +88,8 @@ cp -r skills/bedside-doctor ~/.claude/skills/bedside-doctor
 
 # the office roles
 for s in general-manager general-coordinator project-coordinator \
-         marketing-manager social-media-manager advertising-manager software-developer; do
+         marketing-manager social-media-manager advertising-manager \
+         finance-manager sales-manager customer-support-manager software-developer; do
   cp -r "skills/$s" ~/.claude/skills/"$s"
 done
 ```

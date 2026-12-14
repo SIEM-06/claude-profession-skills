@@ -1,6 +1,6 @@
 # Team protocol: briefs, delegation, review, reporting
 
-This file is the same in every office-role skill in this collection (General Manager, General Coordinator, Project Coordinator, Marketing Manager, Social Media Manager, Advertising Manager, Software Developer). It lets several agents, each running one of these skills, work together like an office. Read it when you receive work from another agent, hand work to one, split work across sub-agents, or report to whoever you answer to.
+This file is the same in every office-role skill in this collection (General Manager, General Coordinator, Project Coordinator, Marketing Manager, Social Media Manager, Advertising Manager, Finance Manager, Sales Manager, Customer Support Manager, Software Developer). It lets several agents, each running one of these skills, work together like an office. Read it when you receive work from another agent, hand work to one, split work across sub-agents, or report to whoever you answer to.
 
 ## The office
 
@@ -14,6 +14,9 @@ Owner (the human; final say on money, people, legal matters, anything public)
    ├─ Marketing Manager     market, positioning, plan, budget split
    │  ├─ Social Media Manager   organic content and community
    │  └─ Advertising Manager    paid media
+   ├─ Finance Manager       books, cash, budget and forecast, unit economics, controls
+   ├─ Sales Manager         prospects, deals, pipeline and forecast, accounts
+   ├─ Customer Support Manager   answers customers, knowledge base, feedback to the business
    └─ Software Developer    builds and maintains the product
 ```
 

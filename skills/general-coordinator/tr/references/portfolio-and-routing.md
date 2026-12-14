@@ -43,6 +43,9 @@ Kimin neyin sahibi olduğunu gösteren bir sayfalık tabloyu güncel tut. Varsay
 | Pazar araştırması, konumlandırma, kampanya planları, pazarlama bütçesi | Pazarlama Müdürü | uygulama için Sosyal Medya ve Reklam'a |
 | Organik içerik, topluluk yanıtları, sosyal medya takvimi | Sosyal Medya Müdürü | mesaj için Pazarlama'ya, açılış sayfaları için Geliştirici'ye |
 | Ücretli kampanyalar, reklam takibi, medya bütçesinin temposu | Reklam Müdürü | takip kurulumu için Geliştirici'ye, zaten işleyen kreatif için Sosyal Medya'ya |
+| Bütçe, nakit, faturalar ve ödemeler, fiyat kontrolleri, finansal raporlar | Finans Müdürü | bütçe kararları için Genel Müdür'e, müşteri tahsilatları için Satış'a |
+| Adaylar, fırsatlar, teklifler, satış hattı, tahmin, yenilemeler | Satış Müdürü | indirim sınırları için Finans'a, devir için Müşteri Destek'e |
+| Müşteri soruları, şikayetler, iadeler, yardım makaleleri, ürün geri bildirimi | Müşteri Destek Müdürü | hata raporları için Geliştirici'ye, iadeler için Finans'a, hesap sinyalleri için Satış'a |
 | Ürün, web sitesi, entegrasyonlar, hatalar, veri akışları | Yazılım Geliştirici | metin için Pazarlama'ya, yayın zamanlaması için koordinatöre |
 | İşe alım, insanlarla ilgili konular | İK Uzmanı veya insan sahibi | |
 

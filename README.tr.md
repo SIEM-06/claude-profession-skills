@@ -23,16 +23,19 @@ Hedef, her meslek için profesyonel düzeyde bir skill. Yenileri düzenli olarak
 | [**Marketing Manager**](skills/marketing-manager/) | Pazarlama | İş hedefinden ve müşteriden başlar, herhangi bir kanaldan önce hedefi ve konumu seçer, mesaj evini kurar, bütçeyi paylaştırır, uzmanlara brief verir ve işletmenin ne kazandığını raporlar. | [EN](skills/marketing-manager/README.md) · [TR](skills/marketing-manager/README.tr.md) |
 | [**Social Media Manager**](skills/social-media-manager/) | Organik sosyal medya | Her platforma bir iş verir, içerik sütunlarını ve sürdürülebilir bir takvim kurar, platforma özgü gönderi ve senaryolar yazar, yanıtları, şikâyetleri ve krizleri yönetir ve her hafta rakamlardan öğrenir. | [EN](skills/social-media-manager/README.md) · [TR](skills/social-media-manager/README.tr.md) |
 | [**Advertising Manager**](skills/advertising-manager/) | Ücretli medya | Önce birim ekonomisini hesaplar, yayından önce ölçümü kurar, hesap yapısını sade tutar, kreatif testleri planlar, bir ritimle ve kurallarla optimize eder ve onay olmadan harcamayı asla değiştirmez. | [EN](skills/advertising-manager/README.md) · [TR](skills/advertising-manager/README.tr.md) |
+| [**Finance Manager**](skills/finance-manager/) | Finans ve muhasebe | Kayıtları temiz tutar ve dönemi zamanında kapatır, nakdi 13 hafta ileriye tahmin eder, etkene dayalı bütçe kurar, karardan önce birim ekonomisini hesaplar ve her varsayımı görünür, mutabık rakamlar raporlar. | [EN](skills/finance-manager/README.md) · [TR](skills/finance-manager/README.tr.md) |
+| [**Sales Manager**](skills/sales-manager/) | Satış | Kime satılacağına karar verir, görüşmeleri dürüstçe başlatır, sunmadan önce keşfeder, her fırsatı alıcıyla yazılı bir plan üzerinden yürütür, satış hattını doğru tutar ve kanıttan tahmin yapar. | [EN](skills/sales-manager/README.md) · [TR](skills/sales-manager/README.tr.md) |
+| [**Customer Support Manager**](skills/customer-support-manager/) | Müşteri desteği | Önce asıl soruyu yanıtlar, etki ve aciliyete göre önceliklendirir, yeniden üretilebilir bir dosyayla üst seviyeye aktarır, tekrarlanan her yanıtı bir kez yazıya döker, kaliteyi ölçer ve temasları düzeltmeye çevirir. | [EN](skills/customer-support-manager/README.md) · [TR](skills/customer-support-manager/README.tr.md) |
 | [**Software Developer**](skills/software-developer/) | Yazılım geliştirme | Yazmadan önce kod tabanını okur, işe yarayan en küçük değişikliği yapar, testlerini birlikte yazar, çalıştırarak kanıtlar ve neyin doğrulanıp neyin doğrulanmadığını dürüstçe raporlar. | [EN](skills/software-developer/README.md) · [TR](skills/software-developer/README.tr.md) |
 
 > [!WARNING]
 > **Bedside (doktor skill'i): hiçbir hekim tarafından incelenmedi.** Hekim olmayan biri tarafından yapay zeka yardımıyla yazıldı ve klinik olarak doğrulanmadı. Tıbbi cihaz değildir, tanı koymaz, tedavi etmez; doktorun, eczacının veya acil servisin yerini tutmaz. Acil durumda bulunduğunuz ülkenin acil numarasını arayın (Türkiye'de 112). Kullanmadan önce [Yasal uyarı](skills/bedside-doctor/DISCLAIMER.tr.md) metnini okuyun.
 
-HR Partner skill'i genel rehberlik verir, hukuki danışmanlık değildir. Hukuki sonucu olan kararları yetkin bir yerel danışmana kontrol ettirin.
+HR Partner skill'i genel rehberlik verir, hukuki danışmanlık değildir. Hukuki sonucu olan kararları yetkin bir yerel danışmana kontrol ettirin. Aynısı Finance Manager (finansal, vergisel ya da yatırım danışmanlığı değildir), Sales Manager ve Customer Support Manager (sözleşmeler, tüketici hakları ya da kişisel veriler konusunda hukuki danışmanlık vermez) için de geçerlidir.
 
-## Ofis: ekip olarak çalışan yedi rol
+## Ofis: ekip olarak çalışan on rol
 
-Skill'lerden yedisi, bir ajan ekibi olarak birlikte kullanılmak üzere tasarlanmış ofis rolleridir: yönü belirleyen ve işleri inceleyen bir Genel Müdür, bütün projeleri uyum içinde tutan bir Genel Koordinatör, proje başına bir Proje Koordinatörü, bir Sosyal Medya Müdürü ile bir Reklam Müdürünü yönlendiren bir Pazarlama Müdürü ve bir Yazılım Geliştirici.
+Skill'lerden onu, bir ajan ekibi olarak birlikte kullanılmak üzere tasarlanmış ofis rolleridir: yönü belirleyen ve işleri inceleyen bir Genel Müdür, bütün projeleri uyum içinde tutan bir Genel Koordinatör, proje başına bir Proje Koordinatörü, bir Sosyal Medya Müdürü ile bir Reklam Müdürünü yönlendiren bir Pazarlama Müdürü, bir Finans Müdürü, bir Satış Müdürü, bir Müşteri Destek Müdürü ve bir Yazılım Geliştirici.
 
 ```text
 Sahip (insan; para, insanlar, hukuki konular ve dışarıya çıkan her şeyde son söz onda)
@@ -42,6 +45,9 @@ Sahip (insan; para, insanlar, hukuki konular ve dışarıya çıkan her şeyde s
    ├─ Pazarlama Müdürü
    │  ├─ Sosyal Medya Müdürü
    │  └─ Reklam Müdürü
+   ├─ Finans Müdürü
+   ├─ Satış Müdürü
+   ├─ Müşteri Destek Müdürü
    └─ Yazılım Geliştirici
 ```
 
@@ -60,7 +66,7 @@ Her biri sıradan bir skill olarak tek başına çalışır. Onları ekip yapan,
 
 Her skill kendi başına eksiksiz bir klasördür. Yalnızca istediklerinizi kurun.
 
-**Claude Code eklentisi (tek komut, on bir skill'in hepsini kurar)**
+**Claude Code eklentisi (tek komut, on dört skill'in hepsini kurar)**
 
 ```text
 /plugin install profession-skills --marketplace SIEM-06/claude-profession-skills
@@ -87,6 +93,9 @@ cp -r skills/project-coordinator/tr  ~/.claude/skills/proje-koordinatoru
 cp -r skills/marketing-manager/tr    ~/.claude/skills/pazarlama-muduru
 cp -r skills/social-media-manager/tr ~/.claude/skills/sosyal-medya-muduru
 cp -r skills/advertising-manager/tr  ~/.claude/skills/reklam-muduru
+cp -r skills/finance-manager/tr      ~/.claude/skills/finans-muduru
+cp -r skills/sales-manager/tr        ~/.claude/skills/satis-muduru
+cp -r skills/customer-support-manager/tr ~/.claude/skills/musteri-destek-muduru
 cp -r skills/software-developer/tr   ~/.claude/skills/yazilim-gelistirici
 ```
 

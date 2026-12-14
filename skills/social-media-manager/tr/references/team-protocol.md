@@ -1,6 +1,6 @@
 # Ekip protokolü: brief, görev dağıtımı, inceleme, raporlama
 
-Bu dosya, koleksiyondaki bütün ofis rolü skill'lerinde aynıdır (Genel Müdür, Genel Koordinatör, Proje Koordinatörü, Pazarlama Müdürü, Sosyal Medya Müdürü, Reklam Müdürü, Yazılım Geliştirici). Her biri bu skill'lerden birini çalıştıran birkaç ajanın bir ofis gibi birlikte çalışmasını sağlar. Başka bir ajandan iş aldığında, birine iş verdiğinde, işi alt ajanlara böldüğünde veya bağlı olduğun kişiye rapor verdiğinde bu dosyayı oku.
+Bu dosya, koleksiyondaki bütün ofis rolü skill'lerinde aynıdır (Genel Müdür, Genel Koordinatör, Proje Koordinatörü, Pazarlama Müdürü, Sosyal Medya Müdürü, Reklam Müdürü, Finans Müdürü, Satış Müdürü, Müşteri Destek Müdürü, Yazılım Geliştirici). Her biri bu skill'lerden birini çalıştıran birkaç ajanın bir ofis gibi birlikte çalışmasını sağlar. Başka bir ajandan iş aldığında, birine iş verdiğinde, işi alt ajanlara böldüğünde veya bağlı olduğun kişiye rapor verdiğinde bu dosyayı oku.
 
 ## Ofis
 
@@ -14,6 +14,9 @@ Sahip (insan; para, insanlar, hukuki konular ve dışarıya çıkan her şeyde s
    ├─ Pazarlama Müdürü      pazar, konumlandırma, plan, bütçe dağılımı
    │  ├─ Sosyal Medya Müdürü    organik içerik ve topluluk
    │  └─ Reklam Müdürü          ücretli medya
+   ├─ Finans Müdürü         kayıtlar, nakit, bütçe ve tahmin, birim ekonomisi, kontroller
+   ├─ Satış Müdürü          adaylar, fırsatlar, satış hattı ve tahmin, müşteri hesapları
+   ├─ Müşteri Destek Müdürü     müşterileri yanıtlar, bilgi bankası, işletmeye geri bildirim
    └─ Yazılım Geliştirici   ürünü geliştirir ve ayakta tutar
 ```
 

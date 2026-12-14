@@ -1,8 +1,8 @@
 {
   "name": "profession-skills",
   "displayName": "Profession Skills",
-  "version": "0.2.0",
-  "description": "Eleven skills that make Claude work like an experienced professional: AI engineer, AI designer, HR partner, physician, and a seven-role office team (general manager, general coordinator, project coordinator, marketing, social media, advertising, software developer) that can delegate and review as agents. English and Turkish.",
+  "version": "0.3.0",
+  "description": "Fourteen skills that make Claude work like an experienced professional: AI engineer, AI designer, HR partner, physician, and a ten-role office team (general manager, general coordinator, project coordinator, marketing, social media, advertising, finance, sales, customer support, software developer) that can delegate and review as agents. English and Turkish.",
   "author": {
     "name": "Arda Furkan Deveci",
     "url": "https://github.com/SIEM-06"
@@ -21,6 +21,10 @@
     "marketing",
     "social-media",
     "advertising",
+    "finance",
+    "accounting",
+    "sales",
+    "customer-support",
     "software-development",
     "multi-agent",
     "turkish"
