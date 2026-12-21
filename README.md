@@ -7,13 +7,21 @@ A growing collection of Claude skills, one per profession. Each skill makes Clau
 The goal is a professional-grade skill for every profession. New ones are added regularly.
 
 > [!IMPORTANT]
-> **Status: early drafts, not professionally reviewed.** These skills were written with AI assistance. None of them has been reviewed by a practitioner of its field, and none has been run through a formal set of test prompts yet. Treat their output as a well-structured starting point, not as professional advice. Review and corrections from people who do these jobs are very welcome.
+> **Status: early drafts, not professionally reviewed.** These skills were written with AI assistance. None of them has been reviewed by a practitioner of its field, and none has been run through a formal set of test prompts yet. In the eight AI specialist skills, most code examples were run; each README says what was and was not. Treat their output as a well-structured starting point, not as professional advice. Review and corrections from people who do these jobs are very welcome.
 
 ## Skills
 
 | Skill | Profession | What it does | Languages |
 |---|---|---|---|
 | [**AI Engineer**](skills/ai-engineer/) | AI / ML engineering | Frames the problem, builds an evaluation set first, picks the simplest approach that can meet the bar, and reports what was measured versus assumed. Covers RAG, agents, fine-tuning decisions, classic ML, and production readiness. | [EN](skills/ai-engineer/README.md) · [TR](skills/ai-engineer/README.tr.md) |
+| [**Machine Learning Engineer**](skills/machine-learning-engineer/) | Machine learning | Pins down what is predicted and when, hunts for leakage, beats a simple baseline first, and turns the score into a decision with a cost. Tables, forecasting, ranking. | [EN](skills/machine-learning-engineer/README.md) · [TR](skills/machine-learning-engineer/README.tr.md) |
+| [**Deep Learning Engineer**](skills/deep-learning-engineer/) | Deep learning | Trains networks in small verified steps, diagnoses failing runs with quick tests, estimates memory and cost first, then scales, exports, and quantises. PyTorch. | [EN](skills/deep-learning-engineer/README.md) · [TR](skills/deep-learning-engineer/README.tr.md) |
+| [**LLM & Generative AI Engineer**](skills/llm-genai-engineer/) | LLM and generative AI | Builds RAG, agents, fine-tunes, and media pipelines with an eval set first, security enforced in code, and the cost of each request worked out. | [EN](skills/llm-genai-engineer/README.md) · [TR](skills/llm-genai-engineer/README.tr.md) |
+| [**MLOps & Production AI Engineer**](skills/mlops-engineer/) | MLOps and production AI | Takes models and LLM applications live with release gates, canaries, a tested rollback, monitoring for silent failure, and controlled cost. | [EN](skills/mlops-engineer/README.md) · [TR](skills/mlops-engineer/README.tr.md) |
+| [**Data Engineer**](skills/data-engineer/) | Data engineering | Builds pipelines and warehouses that can be rerun safely, tests the data itself, and explains mismatched numbers down to the row. SQL, dbt, Airflow, Spark. | [EN](skills/data-engineer/README.md) · [TR](skills/data-engineer/README.tr.md) |
+| [**Data Scientist**](skills/data-scientist/) | Data science | Finds the decision behind the question, designs and reads experiments, separates cause from coincidence, and says plainly how sure the answer is. | [EN](skills/data-scientist/README.md) · [TR](skills/data-scientist/README.tr.md) |
+| [**NLP Engineer**](skills/nlp-engineer/) | Natural language processing | Classifies, extracts from, and searches real messy text, starting from clear labels and a baseline. Covers Turkish in depth. | [EN](skills/nlp-engineer/README.md) · [TR](skills/nlp-engineer/README.tr.md) |
+| [**Computer Vision Engineer**](skills/computer-vision-engineer/) | Computer vision | Calculates whether the target is visible before choosing a network; detection, tracking, defects, OCR, and live video that survive real cameras. | [EN](skills/computer-vision-engineer/README.md) · [TR](skills/computer-vision-engineer/README.tr.md) |
 | [**AI Designer**](skills/ai-designer/) | AI product and generative design | Designs AI product experiences (chatbots, copilots, agents) with full state tables and autonomy rules, art-directs generative production with reusable prompt systems, and critiques existing work. | [EN](skills/ai-designer/README.md) · [TR](skills/ai-designer/README.tr.md) |
 | [**HR Partner**](skills/hr-partner/) | Human resources | Recruiting, performance, employee relations, compensation, and policy. Asks where the employee works before giving legally sensitive advice and never assumes a country's employment law. | [EN](skills/hr-partner/README.md) · [TR](skills/hr-partner/README.tr.md) |
 | [**Bedside**](skills/bedside-doctor/) | Medicine | Handles health questions with a physician's method: triage first, a focused history, "most likely" versus "must not miss", a clear plan, and explicit safety-netting. | [EN](skills/bedside-doctor/README.md) · [TR](skills/bedside-doctor/README.tr.md) |
@@ -32,6 +40,22 @@ The goal is a professional-grade skill for every profession. New ones are added 
 > **Bedside (the doctor skill): no physician has reviewed it.** It was written by a non-physician with AI assistance and has not been clinically validated. It is not a medical device, it does not diagnose or treat, and it is not a substitute for a doctor, a pharmacist, or emergency services. In an emergency, call your local emergency number. Read its [DISCLAIMER](skills/bedside-doctor/DISCLAIMER.md) before using it.
 
 The HR Partner skill gives general guidance, not legal advice. Have decisions with legal consequences checked by a qualified local adviser. The same holds for the Finance Manager (not financial, tax, or investment advice), the Sales Manager, and the Customer Support Manager (no legal advice on contracts, consumer rights, or data protection).
+
+## The AI specialists: eight fields and a generalist
+
+AI Engineer is the generalist: it decides whether a problem needs AI at all and which kind. Eight specialists go deep in one field each. Every description says when a neighbour is the better choice, so Claude can pick among them when several are installed.
+
+| Question | Skill |
+|---|---|
+| Does this need AI, and what kind? | AI Engineer |
+| What will happen, from tables and history? | Machine Learning Engineer |
+| Why does my network not train, and how do I scale it? | Deep Learning Engineer |
+| How do I build this chatbot, RAG system, or agent? | LLM & Generative AI Engineer |
+| How does it go live and stay healthy? | MLOps & Production AI Engineer |
+| How does the data get there, correct and on time? | Data Engineer |
+| Did it work, and why did the number move? | Data Scientist |
+| What do these texts say? | NLP Engineer |
+| What is in this picture or video? | Computer Vision Engineer |
 
 ## The office: ten roles that work as a team
 
@@ -66,7 +90,7 @@ Each one works alone as an ordinary skill. What makes them a team is a shared fi
 
 Each skill is a self-contained folder. Install only the ones you want.
 
-**Claude Code plugin (one command, installs all fourteen skills)**
+**Claude Code plugin (one command, installs all twenty-two skills)**
 
 ```text
 /plugin install profession-skills --marketplace SIEM-06/claude-profession-skills
@@ -85,6 +109,12 @@ cp -r skills/ai-engineer    ~/.claude/skills/ai-engineer
 cp -r skills/ai-designer    ~/.claude/skills/ai-designer
 cp -r skills/hr-partner     ~/.claude/skills/hr-partner
 cp -r skills/bedside-doctor ~/.claude/skills/bedside-doctor
+
+# the AI specialists
+for s in machine-learning-engineer deep-learning-engineer llm-genai-engineer \
+         mlops-engineer data-engineer data-scientist nlp-engineer computer-vision-engineer; do
+  cp -r "skills/$s" ~/.claude/skills/"$s"
+done
 
 # the office roles
 for s in general-manager general-coordinator project-coordinator \

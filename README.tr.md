@@ -7,13 +7,21 @@ Her meslek için bir tane olmak üzere, büyüyen bir Claude skill koleksiyonu. 
 Hedef, her meslek için profesyonel düzeyde bir skill. Yenileri düzenli olarak ekleniyor.
 
 > [!IMPORTANT]
-> **Durum: erken taslaklar, uzman incelemesinden geçmedi.** Bu skill'ler yapay zeka yardımıyla yazıldı. Hiçbiri kendi alanının bir uzmanı tarafından incelenmedi ve hiçbiri henüz resmî bir test prompt setiyle denenmedi. Çıktılarını profesyonel tavsiye olarak değil, iyi yapılandırılmış bir başlangıç noktası olarak değerlendirin. Bu işleri yapan kişilerden gelecek inceleme ve düzeltmeler memnuniyetle karşılanır.
+> **Durum: erken taslaklar, uzman incelemesinden geçmedi.** Bu skill'ler yapay zeka yardımıyla yazıldı. Hiçbiri kendi alanının bir uzmanı tarafından incelenmedi ve hiçbiri henüz resmî bir test prompt setiyle denenmedi. Sekiz yapay zeka uzmanlığında kod örneklerinin çoğu çalıştırıldı; neyin çalıştırılıp neyin çalıştırılmadığı her birinin README dosyasında yazıyor. Çıktılarını profesyonel tavsiye olarak değil, iyi yapılandırılmış bir başlangıç noktası olarak değerlendirin. Bu işleri yapan kişilerden gelecek inceleme ve düzeltmeler memnuniyetle karşılanır.
 
 ## Skill'ler
 
 | Skill | Meslek | Ne yapar | Diller |
 |---|---|---|---|
 | [**AI Engineer**](skills/ai-engineer/) | Yapay zeka / ML mühendisliği | Problemi çerçeveler, önce değerlendirme seti kurar, hedefi karşılayabilecek en basit yaklaşımı seçer ve ölçüleni varsayılandan ayırarak raporlar. RAG, ajanlar, fine-tuning kararı, klasik ML ve canlıya hazırlığı kapsar. | [EN](skills/ai-engineer/README.md) · [TR](skills/ai-engineer/README.tr.md) |
+| [**Machine Learning Engineer**](skills/machine-learning-engineer/) | Makine öğrenmesi | Neyin ne zaman tahmin edildiğini netleştirir, sızıntı arar, önce basit bir temel çizgiyi geçer ve puanı bedeli olan bir karara çevirir. Tablolar, zaman serisi, sıralama. | [EN](skills/machine-learning-engineer/README.md) · [TR](skills/machine-learning-engineer/README.tr.md) |
+| [**Deep Learning Engineer**](skills/deep-learning-engineer/) | Derin öğrenme | Ağları küçük doğrulanmış adımlarla eğitir, bozuk çalıştırmayı hızlı testlerle teşhis eder, önce belleği ve maliyeti hesaplar, sonra ölçekler, dışa aktarır ve küçültür. PyTorch. | [EN](skills/deep-learning-engineer/README.md) · [TR](skills/deep-learning-engineer/README.tr.md) |
+| [**LLM & Generative AI Engineer**](skills/llm-genai-engineer/) | LLM ve üretken yapay zeka | RAG, ajan, ince ayar ve medya hatlarını önce değerlendirme setiyle, güvenliği kodda sağlayarak ve her isteğin maliyetini hesaplayarak kurar. | [EN](skills/llm-genai-engineer/README.md) · [TR](skills/llm-genai-engineer/README.tr.md) |
+| [**MLOps & Production AI Engineer**](skills/mlops-engineer/) | MLOps ve canlı yapay zeka | Modelleri ve LLM uygulamalarını yayın kapıları, canary, denenmiş geri alma, sessiz bozulmayı yakalayan izleme ve denetimli maliyetle canlıya alır. | [EN](skills/mlops-engineer/README.md) · [TR](skills/mlops-engineer/README.tr.md) |
+| [**Data Engineer**](skills/data-engineer/) | Veri mühendisliği | Güvenle yeniden çalıştırılabilen hatlar ve ambarlar kurar, verinin kendisini test eder, tutmayan sayıları satırına kadar açıklar. SQL, dbt, Airflow, Spark. | [EN](skills/data-engineer/README.md) · [TR](skills/data-engineer/README.tr.md) |
+| [**Data Scientist**](skills/data-scientist/) | Veri bilimi | Sorunun arkasındaki kararı bulur, deney tasarlar ve okur, nedeni tesadüften ayırır ve yanıtın ne kadar kesin olduğunu açıkça söyler. | [EN](skills/data-scientist/README.md) · [TR](skills/data-scientist/README.tr.md) |
+| [**NLP Engineer**](skills/nlp-engineer/) | Doğal dil işleme | Gerçek ve dağınık metni net etiketlerden ve bir temel çizgiden başlayarak sınıflandırır, bilgi çıkarır ve arar. Türkçeyi derinlemesine ele alır. | [EN](skills/nlp-engineer/README.md) · [TR](skills/nlp-engineer/README.tr.md) |
+| [**Computer Vision Engineer**](skills/computer-vision-engineer/) | Bilgisayarlı görü | Ağ seçmeden önce hedefin görünüp görünmeyeceğini hesaplar; gerçek kameraya dayanan tespit, takip, kusur, OCR ve canlı video. | [EN](skills/computer-vision-engineer/README.md) · [TR](skills/computer-vision-engineer/README.tr.md) |
 | [**AI Designer**](skills/ai-designer/) | Yapay zeka ürün tasarımı ve üretken tasarım | Yapay zeka ürün deneyimlerini (chatbot, copilot, ajan) eksiksiz durum tabloları ve otonomi kurallarıyla tasarlar, üretken araçlarla üretimi yeniden kullanılabilir prompt sistemleriyle yönetir ve mevcut işleri eleştirir. | [EN](skills/ai-designer/README.md) · [TR](skills/ai-designer/README.tr.md) |
 | [**HR Partner**](skills/hr-partner/) | İnsan kaynakları | İşe alım, performans, çalışan ilişkileri, ücret ve politika. Hukuki açıdan hassas tavsiye vermeden önce çalışanın hangi ülkede çalıştığını sorar; hiçbir ülkenin iş hukukunu varsaymaz. | [EN](skills/hr-partner/README.md) · [TR](skills/hr-partner/README.tr.md) |
 | [**Bedside**](skills/bedside-doctor/) | Tıp | Sağlık sorularını bir hekimin yöntemiyle ele alır: önce triyaj, odaklı öykü, "en olası" ve "atlanmaması gereken" ayrımı, net bir plan ve açık bir güvenlik ağı. | [EN](skills/bedside-doctor/README.md) · [TR](skills/bedside-doctor/README.tr.md) |
@@ -32,6 +40,22 @@ Hedef, her meslek için profesyonel düzeyde bir skill. Yenileri düzenli olarak
 > **Bedside (doktor skill'i): hiçbir hekim tarafından incelenmedi.** Hekim olmayan biri tarafından yapay zeka yardımıyla yazıldı ve klinik olarak doğrulanmadı. Tıbbi cihaz değildir, tanı koymaz, tedavi etmez; doktorun, eczacının veya acil servisin yerini tutmaz. Acil durumda bulunduğunuz ülkenin acil numarasını arayın (Türkiye'de 112). Kullanmadan önce [Yasal uyarı](skills/bedside-doctor/DISCLAIMER.tr.md) metnini okuyun.
 
 HR Partner skill'i genel rehberlik verir, hukuki danışmanlık değildir. Hukuki sonucu olan kararları yetkin bir yerel danışmana kontrol ettirin. Aynısı Finance Manager (finansal, vergisel ya da yatırım danışmanlığı değildir), Sales Manager ve Customer Support Manager (sözleşmeler, tüketici hakları ya da kişisel veriler konusunda hukuki danışmanlık vermez) için de geçerlidir.
+
+## Yapay zeka uzmanları: sekiz alan ve bir genel mühendis
+
+AI Engineer genel bakıştır: bir sorunun yapay zekaya ihtiyacı olup olmadığına ve hangi türün uyduğuna karar verir. Sekiz uzmanın her biri tek alanda derine iner. Her açıklama hangi durumda komşusunun daha uygun olduğunu söyler; birkaçı kuruluyken Claude aralarından seçebilir.
+
+| Soru | Skill |
+|---|---|
+| Buna yapay zeka gerekir mi, hangi tür? | AI Engineer |
+| Tablolara ve geçmişe göre ne olacak? | Machine Learning Engineer |
+| Ağım neden öğrenmiyor, nasıl ölçeklerim? | Deep Learning Engineer |
+| Bu sohbet botunu, RAG sistemini ya da ajanı nasıl kurarım? | LLM & Generative AI Engineer |
+| Nasıl canlıya çıkar ve sağlıklı kalır? | MLOps & Production AI Engineer |
+| Veri oraya doğru ve zamanında nasıl gelir? | Data Engineer |
+| İşe yaradı mı, sayı neden oynadı? | Data Scientist |
+| Bu metinler ne diyor? | NLP Engineer |
+| Bu resimde ya da videoda ne var? | Computer Vision Engineer |
 
 ## Ofis: ekip olarak çalışan on rol
 
@@ -66,7 +90,7 @@ Her biri sıradan bir skill olarak tek başına çalışır. Onları ekip yapan,
 
 Her skill kendi başına eksiksiz bir klasördür. Yalnızca istediklerinizi kurun.
 
-**Claude Code eklentisi (tek komut, on dört skill'in hepsini kurar)**
+**Claude Code eklentisi (tek komut, yirmi iki skill'in hepsini kurar)**
 
 ```text
 /plugin install profession-skills --marketplace SIEM-06/claude-profession-skills
@@ -85,6 +109,16 @@ cp -r skills/ai-engineer/tr    ~/.claude/skills/yapay-zeka-muhendisi
 cp -r skills/ai-designer/tr    ~/.claude/skills/ai-designer
 cp -r skills/hr-partner/tr     ~/.claude/skills/ik-uzmani
 cp -r skills/bedside-doctor/tr ~/.claude/skills/bedside-doktor
+
+# yapay zeka uzmanları
+cp -r skills/machine-learning-engineer/tr ~/.claude/skills/makine-ogrenmesi-muhendisi
+cp -r skills/deep-learning-engineer/tr ~/.claude/skills/derin-ogrenme-muhendisi
+cp -r skills/llm-genai-engineer/tr ~/.claude/skills/llm-uretken-yz-muhendisi
+cp -r skills/mlops-engineer/tr ~/.claude/skills/mlops-muhendisi
+cp -r skills/data-engineer/tr ~/.claude/skills/veri-muhendisi
+cp -r skills/data-scientist/tr ~/.claude/skills/veri-bilimci
+cp -r skills/nlp-engineer/tr ~/.claude/skills/dogal-dil-isleme-muhendisi
+cp -r skills/computer-vision-engineer/tr ~/.claude/skills/bilgisayarli-goru-muhendisi
 
 # ofis rolleri
 cp -r skills/general-manager/tr      ~/.claude/skills/genel-mudur
