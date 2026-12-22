@@ -29,7 +29,7 @@ Kural: şikayet ve açık iptal birlikteyse IPTAL seç.
 4. Kararlı olana kadar tekrarla, sonra ana kısmı tek kişiyle etiketle; %10'u denetim için çift olsun.
 5. Anlaşmazlığa üçüncü kişi karar verir. Test seti iki kez etiketlenir ve hakemden geçer.
 
-**Uyuşma:** dengesiz sınıflarda yüzde uyuşma yanıltır. İki kişide Cohen kappa, daha çok kişide ya da boşlukta Krippendorff alfa kullan. Alışılmış yorum: 0,6'nın altında tanım hazır değil, 0,8'in üstü iyi. Varlıklarda etiketçiler arası F1 hesapla, çünkü kappa için iyi tanımlı "negatif" yoktur.
+**Uyuşma:** dengesiz sınıflarda yüzde uyuşma yanıltır. İki kişide Cohen kappa, daha çok kişide ya da boşlukta Krippendorff alfa kullan. Alışılmış yorum: kappa 0,6'nın ya da alfa 0,67'nin altındaysa tanım hazır değil, 0,8'in üstü iyi. Tek sınıf baskınsa ikisi de sert düşer: %98 negatifte 100'de iki anlaşmazlık 0,5'e yakın kappa verebilir. Bu yüzden her sınıftan yeterince içeren bir örnekte sınıf bazında ve karışıklık tablosuyla bak. Sıralı ölçekte ağırlıklı biçimi, metin başına birkaç etikette etiket başına ayrı sayı kullan. Varlıklarda etiketçiler arası F1 hesapla, çünkü kappa için iyi tanımlı "negatif" yoktur.
 
 Düşük uyuşma bilgidir: bazı soruların tek yanıtı yoktur. O zaman soruyu değiştir ya da yanıtların dağılımını sakla.
 
@@ -42,7 +42,8 @@ Sınıf başına 30-50 ile başla, eğit, öğrenme eğrisi çiz. Yükseldiği s
 İlk taslak ve hacim için iyi, gerçeğin kendisi olarak risklidir.
 
 - Aynı kılavuzu ver; sınıfı, alıntılanan kanıtı ve "emin değilim"i iste.
-- En az 100-200 insan etiketine karşı, sınıf bazında ölç.
+- Sistemlerinden bir şey çıkmadan önce: sağlayıcının saklama ve eğitim koşullarına bak, gerekmeyen kişisel veriyi maskele, metni veri olarak işaretle; çünkü bir mesaj talimat içerebilir.
+- Toplam en az 100-200 insan etiketine karşı ölç ve her sınıfı ayrı yaz. Nadir ya da pahalı sınıflarda her biri yaklaşık 30 olana dek vaka ekle.
 - Denetim kısmında insanlar öneriyi karar verdikten **sonra** görür; yoksa kolayına gelip onaylar.
 - Test setini insanlar etiketler.
 - Eğitilmiş model ile etiketin güçlü biçimde ayrıştığı yerleri bulan kontroller (confident learning türü) yanlış etiketleri iyi yakalar. Çapraz doğrulama tahminlerini kullan.
@@ -58,15 +59,17 @@ Sınıf başına 30-50 ile başla, eğit, öğrenme eğrisi çiz. Yükseldiği s
 import re, unicodedata, hashlib
 
 def template_key(text: str) -> str:
-    """Same key for texts that differ only in numbers, case, spacing, or Unicode form."""
+    """Same key for texts that differ only in numbers, codes, links, addresses, case, or spacing. Not names."""
     t = unicodedata.normalize("NFKC", text).casefold()
     t = t.replace("i\u0307", "i").replace("ı", "i")      # Turkish: İPTAL = iptal, KAPI = kapı
+    t = re.sub(r"https?://\S+|\S+@\S+", "0", t)
+    t = re.sub(r"\b(?=[\w-]*\d)(?=[\w-]*[^\W\d_])[\w-]+", "0", t)      # ord-8a2f
     t = re.sub(r"\d+(?:[.,]\d+)*", "0", t)
     t = re.sub(r"\s+", " ", t).strip()
     return hashlib.sha1(t.encode()).hexdigest()
 ```
 
-Anahtarı gruplu bölmede grup olarak kullan.
+Adları da değişen şablonlar yakın kopya araması ister. Birkaç bağ varsa (aynı şablon, aynı yazar, aynı konuşma) onları **tek** grup numarasında topla: herhangi birini paylaşan satırları bağla ve bağlı bileşenleri al. Yalnızca şablona göre gruplamak konuşmaları böler.
 
 ## 6. Kişisel veri
 

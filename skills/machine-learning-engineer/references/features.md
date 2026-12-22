@@ -53,11 +53,12 @@ tx["spend_30d"] = (
 )
 ```
 
-The assignment by position is safe only because the frame was sorted by the same keys first. Test it on three customers by hand. Three more traps:
+The assignment by position is safe only because the frame was sorted by the same keys first. Test it on three customers by hand. Four more traps:
 
 - `groupby` drops rows whose key is null, and the assignment then fails on length. Handle null keys first.
 - An empty window gives NaN, not 0. Fill with 0 only where the history is known to be complete; otherwise "unknown" turns into "no spend".
-- The snippet uses event time. If events reach you late, sort and roll on the available time. For predictions on a fixed calendar (every Monday) rather than at each event, build the aggregate per event and fetch it with the as-of join above.
+- For predictions on a fixed calendar (every Monday), do not fetch this per-event value with an as-of join: it leaves out the latest event and stays frozen at that event's date, so a customer silent for 45 days keeps an old 30-day total. Append the prediction moments to the table as rows with amount 0, then roll over the combined table and keep those rows.
+- The snippet uses event time. If events reach you late, availability and recency are two conditions: count events with `available_at` before the prediction **and** `event_time` inside the window, with a range join. Rolling on the available time turns a late batch into a false burst of activity.
 
 ## 3. Encoding categories
 
@@ -67,7 +68,7 @@ The assignment by position is safe only because the frame was sorted by the same
 | Medium | Native support or target encoding | Target encoding |
 | High (IDs, postcodes) | Target encoding, frequency, hierarchy | Target encoding, hashing |
 
-- Target encoding must be cross-fitted, or it leaks the label. scikit-learn's `TargetEncoder` cross-fits in `fit_transform`, which is what a `Pipeline` calls during training. Calling `fit(X, y).transform(X)` on the training data does **not** cross-fit.
+- Target encoding must be cross-fitted, or it leaks the label. scikit-learn's `TargetEncoder` cross-fits in `fit_transform`, which is what a `Pipeline` calls during training. Calling `fit(X, y).transform(X)` on the training data does **not** cross-fit. The default folds know nothing about time or groups: for time-ordered data compute the statistic from past, already known labels only, and for grouped data cross-fit by group.
 - Decide what an unseen category becomes. It will happen in the first week.
 - A raw ID as a feature memorises entities. Fine if the same entities return, useless for new ones.
 

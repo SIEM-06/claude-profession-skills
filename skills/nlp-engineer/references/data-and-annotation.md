@@ -29,7 +29,7 @@ Rule: if complaint and clear cancellation occur together, choose CANCELLATION.
 4. Repeat until it is stable, then label the main part singly, with 10% double as control.
 5. A third person decides disputes. The test set is labelled twice and adjudicated.
 
-**Agreement:** percentage agreement misleads with unbalanced classes. Use Cohen's kappa for two people, Krippendorff's alpha for more people or gaps. Customary reading: under 0.6 the definition is not ready; above 0.8 is good. For entities compute F1 between annotators, since there are no well-defined "negatives" for kappa.
+**Agreement:** percentage agreement misleads with unbalanced classes. Use Cohen's kappa for two people, Krippendorff's alpha for more people or gaps. Customary reading: kappa under 0.6 or alpha under 0.67 means the definition is not ready; above 0.8 is good. Both fall sharply when one class dominates: with 98% negatives, two disagreements in 100 can give a kappa near 0.5. So look at each class and at the confusion table on a sample that contains enough of every class. For ordered scales use the weighted form, for several labels per text one figure per label. For entities compute F1 between annotators, since there are no well-defined "negatives" for kappa.
 
 Low agreement is information: some questions have no single answer. Then change the question, or keep the distribution of answers.
 
@@ -42,7 +42,8 @@ Begin with 30 to 50 per class, train, and draw a learning curve. More data helps
 Good for a first draft and for volume, risky as the truth.
 
 - Give it the same guidelines, ask for the class, the quoted evidence, and "unsure".
-- Measure it against at least 100 to 200 human labels, per class.
+- Before anything leaves your systems: check the vendor's storage and training terms, mask personal data you do not need, and mark the text as data, since a message can contain instructions.
+- Measure it against at least 100 to 200 human labels in total and report each class. Add cases for rare or costly classes until each has about 30.
 - People see the suggestion **after** deciding in the control part; otherwise they agree out of convenience.
 - The test set is labelled by people.
 - Confident-learning style checks (where trained model and label disagree strongly) find wrong labels well. Use predictions from cross-validation.
@@ -58,15 +59,17 @@ Good for a first draft and for volume, risky as the truth.
 import re, unicodedata, hashlib
 
 def template_key(text: str) -> str:
-    """Same key for texts that differ only in numbers, case, spacing, or Unicode form."""
+    """Same key for texts that differ only in numbers, codes, links, addresses, case, or spacing. Not names."""
     t = unicodedata.normalize("NFKC", text).casefold()
     t = t.replace("i\u0307", "i").replace("ı", "i")      # Turkish: İPTAL = iptal, KAPI = kapı
+    t = re.sub(r"https?://\S+|\S+@\S+", "0", t)
+    t = re.sub(r"\b(?=[\w-]*\d)(?=[\w-]*[^\W\d_])[\w-]+", "0", t)      # ord-8a2f
     t = re.sub(r"\d+(?:[.,]\d+)*", "0", t)
     t = re.sub(r"\s+", " ", t).strip()
     return hashlib.sha1(t.encode()).hexdigest()
 ```
 
-Use the key as the group in a grouped split.
+Templates that also vary in names need near-duplicate search. When several ties exist (same template, same author, same conversation), join them into **one** group number: link rows that share any of them and take the connected components. Grouping by the template alone splits conversations.
 
 ## 6. Personal data
 

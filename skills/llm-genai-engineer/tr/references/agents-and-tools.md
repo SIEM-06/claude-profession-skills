@@ -35,50 +35,67 @@ Ajan sınavı: ortam ona doğru yapıp yapmadığını söyleyebiliyor mu (test,
 import json, time
 from typing import Any, Callable
 
+class ToolError(Exception):
+    """Raise this in a tool when its text is safe and useful for the model to read."""
+
 def run_agent(call_model: Callable[[list[dict]], dict], tools: dict[str, Callable[..., Any]],
               task: str, *, needs_approval: set[str], approve: Callable[[str, dict], bool],
               polling: frozenset[str] = frozenset(),       # status checks that may repeat
               max_steps: int = 15, max_seconds: float = 300, max_result_chars: int = 8000) -> dict:
-    """Provider-neutral loop. `call_model` returns {"text": str, "stop": "end" | "tools" | "length" | "refusal",
+    """Provider-neutral loop. `call_model` returns {"text": str, "stop": "end" | "tools" | any other reason,
     "tool_calls": [{"id", "name", "args"}]}. Give every model and tool call its own timeout as well."""
     messages = [{"role": "user", "content": task}]
     start, waited = time.monotonic(), 0.0             # time spent waiting for people does not count
     seen: dict[str, int] = {}
+    declined: set[str] = set()
     for step in range(max_steps):
         if time.monotonic() - start - waited > max_seconds:
             return {"status": "timeout", "messages": messages}
         reply = call_model(messages)
+        if reply["stop"] != "tools" or not reply["tool_calls"]:
+            # only "end" is success: cut off, refused, or filtered is not, and its half-written calls are dropped
+            messages.append({"role": "assistant", "content": reply["text"]})
+            status = {"end": "done", "tools": "invalid_tool_call"}.get(reply["stop"], reply["stop"])
+            return {"status": status, "answer": reply["text"], "steps": step + 1, "messages": messages}
         messages.append({"role": "assistant", "content": reply["text"], "tool_calls": reply["tool_calls"]})
-        if reply["stop"] in ("length", "refusal"):         # cut off or refused is not "done"
-            return {"status": reply["stop"], "answer": reply["text"], "messages": messages}
-        if not reply["tool_calls"]:
-            return {"status": "done", "answer": reply["text"], "steps": step + 1, "messages": messages}
         for call in reply["tool_calls"]:
             name, args = call["name"], call["args"]
             key = name + json.dumps(args, sort_keys=True, default=str)
             if name not in polling:
                 seen[key] = seen.get(key, 0) + 1
-            repeated, allowed = seen.get(key, 0) > 3, True
-            if name in tools and name in needs_approval and not repeated:     # never ask about a call that will not run
-                t = time.monotonic(); allowed = approve(name, args); waited += time.monotonic() - t
+            repeated, late = seen.get(key, 0) > 3, time.monotonic() - start - waited > max_seconds
+            runs = name in tools and isinstance(args, dict) and not (repeated or late or key in declined)
+            if runs and name in needs_approval:            # never ask about a call that will not run
+                t = time.monotonic()
+                if not approve(name, args):
+                    declined.add(key)
+                waited += time.monotonic() - t
             if name not in tools:
                 result = f"Error: no tool named {name}. Available: {sorted(tools)}"
+            elif not isinstance(args, dict):
+                result = "Error: arguments must be a JSON object."
+            elif key in declined:
+                result = "The user declined this action. Do not retry it."
+            elif late:
+                result = "Error: not run, the time limit was reached."
             elif repeated:
                 result = "Error: this exact call was already made 3 times. Try something different or stop and explain."
-            elif not allowed:
-                result = "The user declined this action. Do not retry it."
             else:
                 try:
                     result = json.dumps(tools[name](**args), default=str, ensure_ascii=False)
-                except Exception as e:                       # the model gets a chance to recover
-                    result = f"Error: {type(e).__name__}: {e}"
+                except ToolError as e:                       # the model gets a chance to recover
+                    result = f"Error: {e}"
+                except Exception as e:                       # log the details yourself: they may hold keys or URLs
+                    result = f"Error: the tool failed ({type(e).__name__}). Check the arguments."
             if len(result) > max_result_chars:
                 result = result[:max_result_chars] + " ...[truncated]"
             messages.append({"role": "tool", "tool_call_id": call["id"], "content": result})
+        if len(declined) >= 3:                               # stop before people click "yes" out of fatigue
+            return {"status": "declined", "messages": messages}
     return {"status": "step_limit", "messages": messages}
 ```
 
-Mesaj biçimini üreticinin güncel API'sine uyarla. Hangi çatı olursa olsun kalması gerekenler: adım ve süre sınırı, tekrar koruması, kodda onay, bilgi olarak dönen hatalar ve saklanan tam kayıt. Kullanım verisinden para sınırı ekle. Hata metinlerinin sır sızdırmadığından emin ol.
+Mesaj biçimini üreticinin güncel API'sine uyarla. Hangi çatı olursa olsun kalması gerekenler: adım ve süre sınırı, tekrar koruması, reddin gerçekten bitirdiği kodda onay, bilgi olarak dönen hatalar ve saklanan tam kayıt. Kullanım verisinden para sınırı ekle. Modele yalnızca onun için yazdığın hata metinleri dönsün: HTTP ve veritabanı istemcilerinin ham hataları anahtar taşıyabilir.
 
 ## 4. Sonuca göre izin
 

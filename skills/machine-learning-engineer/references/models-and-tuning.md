@@ -7,7 +7,6 @@ Read this when choosing or tuning a model, forecasting, building a recommender, 
 Tested with scikit-learn 1.10. Check the installed version first; for example, newer versions of `LogisticRegression` control regularisation differently from older ones.
 
 ```python
-import numpy as np
 from sklearn.compose import make_column_selector, make_column_transformer
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import HistGradientBoostingClassifier
@@ -33,14 +32,14 @@ boosted = HistGradientBoostingClassifier(
     categorical_features="from_dtype", random_state=0,
 )
 
-cv = StratifiedKFold(5, shuffle=True, random_state=0)   # replace with a time or group split when needed
+cv = StratifiedKFold(5, shuffle=True, random_state=0)   # or a time or group split; for groups also pass groups= below
 for name, model in {"dummy": DummyClassifier(), "linear": linear, "boosted": boosted}.items():
     r = cross_validate(model, X, y, cv=cv, scoring=["average_precision", "roc_auc", "neg_log_loss"])
-    ap = r["test_average_precision"]
-    print(f"{name:8s} PR-AUC {ap.mean():.3f} ± {ap.std():.3f}  ROC-AUC {r['test_roc_auc'].mean():.3f}")
+    print(f"{name:8s}", "  ".join(f"{k[5:]} {v.mean():.3f} ± {v.std():.3f}"
+                                   for k, v in r.items() if k.startswith("test_")))
 ```
 
-Two notes. `X` must hold categories as pandas `category` columns. And `early_stopping=True` here carves a **random** validation part out of the training fold, which is optimistic for time-ordered or grouped data. In that case pass your own later or held-out-group set with `fit(X, y, X_val=..., y_val=...)`, which recent scikit-learn versions accept, or find the iteration count with your own folds.
+Two notes. `X` must hold categories as pandas `category` columns, with at most 255 values each for this boosted model: group rare values, encode the column (`features.md`), or use LightGBM or CatBoost. And `early_stopping=True` here carves a **random** validation part out of the training fold, which is optimistic for time-ordered or grouped data. In that case pass your own later or held-out-group set with `fit(X, y, X_val=..., y_val=...)`, which recent scikit-learn versions accept, or find the iteration count with your own folds.
 
 ## 2. Tuning gradient boosting
 
@@ -54,7 +53,7 @@ Order matters more than the search tool:
 
 - Random or Bayesian search with 30 to 100 trials beats a grid. Sample learning rate and regularisation on a log scale.
 - Tune on the development data only. The best score of 100 trials is biased upwards; confirm on data that no trial saw.
-- If tuning brings less than the fold spread, stop. Look at features and labels instead.
+- Judge the gain on the same folds, by the per-fold differences between tuned and untuned. If the mean difference is small next to the spread of those differences, or too small to change the decision, stop. Look at features and labels instead.
 - After choosing, refit on all development data with about the found number of iterations.
 
 ## 3. When something other than boosting
@@ -79,7 +78,7 @@ Deep learning on plain tabular data needs to earn its cost against tuned boostin
 - **Known-in-advance inputs** (calendar, planned promotions, prices) may use future values. Weather may use only the *forecast* available then.
 - **Metrics:** MAE or WAPE for volume, MASE to compare across series (above 1 is worse than naive), pinball loss for quantiles. MAPE explodes near zero and favours under-forecasting.
 - **Stock and staffing need quantiles.** If running out costs four times as much as overstock, order at the 80% quantile: 4 / (4 + 1).
-- Sales are not demand: zero sales while out of stock is a missing value.
+- Sales are not demand. On a day the shelf went empty, even after some sales, demand was **at least** what was sold. Flag these days. Dropping them biases the forecast down, because stock runs out on the busiest days; estimate the lost demand from hourly sales or similar shops, or use a loss that accepts censored values.
 
 ## 5. Ranking and recommendation
 

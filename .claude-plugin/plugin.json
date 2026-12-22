@@ -1,7 +1,7 @@
 {
   "name": "profession-skills",
   "displayName": "Profession Skills",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Twenty-two skills that make Claude work like an experienced professional: AI engineer plus eight AI specialists (machine learning, deep learning, LLM and generative AI, MLOps, data engineering, data science, NLP, computer vision), AI designer, HR partner, physician, and a ten-role office team (general manager, general coordinator, project coordinator, marketing, social media, advertising, finance, sales, customer support, software developer) that can delegate and review as agents. English and Turkish.",
   "author": {
     "name": "Arda Furkan Deveci",

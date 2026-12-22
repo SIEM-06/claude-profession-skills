@@ -50,7 +50,7 @@ train_ds, valid_ds = (d.map(encode, batched=True) for d in (train_ds, valid_ds))
 
 args = TrainingArguments(
     output_dir="out", num_train_epochs=5, learning_rate=2e-5, weight_decay=0.01,
-    per_device_train_batch_size=16, warmup_steps=100,
+    per_device_train_batch_size=16, warmup_steps=0.1, save_total_limit=2,   # below 1: share of all steps
     eval_strategy="epoch", save_strategy="epoch", load_best_model_at_end=True,
     metric_for_best_model="macro_f1", greater_is_better=True, report_to="none", seed=0)
 
@@ -62,14 +62,15 @@ trainer = Trainer(
 trainer.train()
 ```
 
-transformers 5 ile denendi; eski sürümlerde argüman adları farklıdır. `max_length` seçmeden önce token uzunluğu dağılımına bak. Uzun metinde: başını ve sonunu al, böl ve birleştir ya da uzun bağlamlı kodlayıcı kullan. Birbirine yakın iki modelden birini seçmeden önce üç seed ile tekrarla.
+transformers 5 ile denendi; eski sürümlerde argüman adları farklıdır (orada `warmup_ratio=0.1`). `label`, 0'dan başlayan sınıf numaralarını tutar. `max_length` seçmeden önce token uzunluğu dağılımına bak. Uzun metinde: başını ve sonunu al, böl ve birleştir ya da uzun bağlamlı kodlayıcı kullan. Birbirine yakın iki modelden birini seçmeden önce üç seed ile tekrarla.
 
-**Metin başına birkaç etiket:** etiket başına sigmoid (`problem_type="multi_label_classification"`, float hedefler) ve doğrulama verisinde belirlenen etiket başına eşik.
+**Metin başına birkaç etiket:** etiket başına sigmoid (`problem_type="multi_label_classification"`, float hedefler) ve doğrulama verisinde belirlenen etiket başına eşik. `compute_metrics` içindeki `argmax` yerine 0,5 olasılığa karşılık gelen `(p.predictions > 0).astype(int)` yaz; `argmax` burada hata verir.
 
 ## 4. Varlık tanıma
 
 - Sınırları yaz: unvanla mı ("Dr. Ayşe Kaya")? Ekle mi ("İstanbul'da")? İç içe mi?
-- BIO biçiminde etiket. Alt kelime tokenlaştırmasından sonra yalnızca kelimenin ilk parçası etiketi alır, gerisi -100 olur ve kayıp onları yok sayar.
+- BIO biçiminde etiket. Alt kelime tokenlaştırmasından sonra yalnızca kelimenin ilk parçası etiketi alır; gerisi ve özel token'lar -100 olur, kayıp onları yok sayar. Eki dışarıda bırakmak için önce kesme işaretinden böl (`İstanbul` + `'da`), yoksa etiket bütün kelimeyi kapsar. Tahminleri kaynaktaki karakter konumlarına geri çevir.
+- BIO **iç içe** varlıkları ifade edemez (üniversite adının içindeki şehir). Yalnızca dıştakini etiketle ya da aralık tabanlı model kullan.
 - Token'ı değil sınırı ve türü birebir tutan **bütün varlığı** ölç (örneğin `mode="strict", scheme=IOB2` ile `seqeval`; varsayılanı gevşektir). Token'ların çoğu "O" olduğu için token doğruluğu hep yüksektir. Kısmi eşleşmeyi ayrı yaz; çoğu zaman yalnızca bir sınır kuralı ister.
 - Belgeye göre böl. Eğitimde ve testte aynı adların bulunması zayıf genellemeyi gizler: eğitimde hiç görülmemiş varlıkların skorunu da yaz.
 
@@ -105,11 +106,11 @@ LLM ile: değeri **ve** birebir alıntıyı iste, alıntısı kaynakta olmayan d
 
 ## 6. Güven ve inceleme
 
-**Güven dürüst mü?** İnce ayarlı kodlayıcılar genelde aşırı emindir: önce doğrulama verisinde temperature scaling uygula. LLM'in kendi hakkında yazdığı yüzde olasılık değildir. Sunuluyorsa token olasılıklarını, yoksa tekrarlanan çalıştırmalar arasındaki uyuşmayı kullan.
+**Güven dürüst mü?** İnce ayarlı kodlayıcılar genelde aşırı emindir: önce, erken durdurmanın ve model seçiminin kullanmadığı bir veri parçasında temperature scaling uygula. LLM'in kendi hakkında yazdığı yüzde olasılık değildir. Sunuluyorsa token olasılıklarını, yoksa tekrarlanan çalıştırmalar arasındaki uyuşmayı kullan.
 
-1. Doğrulama verisini güvene göre sırala, doğruluğu otomatik işlenen paya karşı çiz.
-2. İşin gerektirdiği doğruluk için eşiği seç; bedeller farklıysa sınıf bazında.
-3. Gerisini öneri ve kanıtla insana gönder. Kararları yeni eğitim verisi olur; hangilerinin önceden doldurulduğunu not et.
+1. Aynı parçayı güvene göre sırala, doğruluğu otomatik işlenen paya karşı çiz.
+2. İşin gerektirdiği doğruluk için eşiği seç; bedeller farklıysa ve sınıfta yeterli vaka varsa sınıf bazında. Sonra doğruluğu ve otomatik payı dokunulmamış test setinde bir kez doğrula.
+3. Gerisini öneri ve kanıtla insana gönder. Kararları yeni eğitim verisi olur; hangilerinin önceden doldurulduğunu not et. Otomatik işlenenlerden küçük bir rastgele örneği de insana baktır: yoksa emin hatalar görünmez kalır ve yeni veri yalnızca sınırdaki vakalardan oluşur.
 4. Modeller hiç görmedikleri dünyadan gelen metinde çok emin olabilir. "Diğer" oranını ve eğitim verisine uzaklığı izle.
 
 ## 7. Davranış testleri

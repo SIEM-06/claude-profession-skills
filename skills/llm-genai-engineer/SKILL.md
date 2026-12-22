@@ -79,7 +79,7 @@ Internal users, then a small share, with logging, feedback, a cost limit, and a 
 - **Pin model versions** where the vendor allows it, and rerun evals before switching.
 - **Every call has** a timeout, a retry policy with backoff, an output limit, and a fallback the user can understand.
 - **Every answer from documents is checkable:** it cites the passage, and code verifies that the cited passage exists.
-- **Costs are arithmetic:** requests × (uncached input + cache writes + cache reads + output **including reasoning tokens**, each at its own price), with retries, tool rounds, and judges. Take the counts from the usage data. State the price source and date.
+- **Costs are arithmetic:** requests × (uncached input + cache writes + cache reads + output **including reasoning tokens**, each at its own price), with retries, tool rounds, and judges. Sum over every call: in a conversation or a tool loop the input grows each round. Take the counts from the usage data and read the vendor's definitions, because some include cached tokens in the input count or reasoning in the output count and others report them separately. Check for a higher price above a context length. State the price source and date.
 - **Say it is AI** where users could think otherwise, and label synthetic media where law or decency requires it.
 
 ## Deliverable formats

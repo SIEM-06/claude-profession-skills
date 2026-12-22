@@ -49,7 +49,7 @@ def report(model):
         print(f"{name:50s} grad={g:.2e} weight={w:.2e} ratio={g / (w + 1e-12):.1e}")
 ```
 
-- `torch.autograd.set_detect_anomaly(True)` names the operation that produced a NaN. Slow; use it for a few steps only.
+- `torch.autograd.set_detect_anomaly(True)` names the operation whose **backward** pass produced a NaN. It does not check forward outputs or infinities. Slow; use it for a few steps only.
 - Forward hooks to record activation mean, standard deviation, and share of zeros per layer.
 - **Dependency test:** set the loss to the sum of output `i` only, backpropagate to the input, and check that only sample `i` has a gradient. Run it in `eval()`, since BatchNorm mixes samples legitimately in training. It exposes mixing across the batch dimension.
 - Compare with a known-good implementation: same weights, same input, compare layer by layer until the first difference.
@@ -58,7 +58,7 @@ def report(model):
 
 1. Reproduce from the last good checkpoint with the same batch.
 2. Is the input finite? Is the target in range? An index outside the class count fails clearly on the CPU, so move there for a readable error.
-3. Is it the forward pass or the backward pass? Anomaly mode tells.
+3. Is it the forward pass or the backward pass? Check `torch.isfinite(loss)` before `backward()`. Not finite: find the first bad layer with forward hooks. Finite, but the gradients are not: anomaly mode names the operation.
 4. Try float32. If it disappears, the cause is range: normalise earlier, keep the loss and softmax in float32, or use bfloat16.
 5. Look for `sqrt`, `log`, division, `norm` at zero (the gradient of `sqrt(0)` is infinite). Add the epsilon **inside** the function.
 6. Lower the rate, lengthen warm-up, clip. If only this helps, find out what grew: log the gradient norm.

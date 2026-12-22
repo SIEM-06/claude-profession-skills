@@ -14,11 +14,12 @@ Read this for a first look at a dataset, when defining metrics, or when asked wh
 8. **Relations** with the outcome, split by time and the main segment.
 
 ```python
+from collections.abc import Hashable
 import pandas as pd
 
 def overview(df: pd.DataFrame, key: list[str]) -> pd.DataFrame:
-    nested = [c for c in df.select_dtypes("object") if df[c].map(lambda v: isinstance(v, (list, dict))).any()]
-    df = df.assign(**{c: df[c].astype(str) for c in nested})        # JSON columns cannot be counted otherwise
+    nested = [c for c in df.select_dtypes("object") if df[c].map(lambda v: not isinstance(v, Hashable)).any()]
+    df = df.assign(**{c: df[c].astype(str).where(df[c].notna()) for c in nested})     # lists, dicts, arrays: count as text
     print(f"{len(df):,} rows, {df.duplicated().sum():,} full duplicates, "
           f"{df.duplicated(key).sum():,} repeated keys {key}, {df[key].isna().any(axis=1).sum():,} null keys")
     out = pd.DataFrame({"dtype": df.dtypes.astype(str), "missing_%": (df.isna().mean() * 100).round(1),
@@ -72,11 +73,15 @@ Owner, source   Growth team; mart_activation
 ```python
 def mix_and_rate(before, after):
     """DataFrames indexed by segment with columns `share` (sums to 1) and `rate`. Contributions per segment."""
-    b, a = before.align(after, fill_value=0)
+    b, a = (x.fillna(0) for x in before.align(after))
     overall = ((b["share"] * b["rate"]).sum() + (a["share"] * a["rate"]).sum()) / 2
-    mix = (a["share"] - b["share"]) * ((b["rate"] + a["rate"]) / 2 - overall)
-    rate = (a["rate"] - b["rate"]) * (b["share"] + a["share"]) / 2
-    return mix, rate        # mix.sum() + rate.sum() equals the change of the overall rate
+    old, new = b["share"] > 0, a["share"] > 0
+    out = pd.DataFrame({
+        "mix": (a["share"] - b["share"]) * ((b["rate"] + a["rate"]) / 2 - overall),
+        "rate": (a["rate"] - b["rate"]) * (b["share"] + a["share"]) / 2}).where(old & new, 0.0)
+    out["new"] = (a["share"] * (a["rate"] - overall)).where(new & ~old, 0.0)
+    out["gone"] = (-b["share"] * (b["rate"] - overall)).where(old & ~new, 0.0)
+    return out        # the sum of all cells equals the change of the overall rate
 ```
 
 Subtracting the overall rate matters: without it, a weak segment that grows appears as a **positive** contribution although it pulls the total down.

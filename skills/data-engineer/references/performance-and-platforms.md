@@ -15,7 +15,7 @@ Read this when queries or jobs are slow or expensive, or when choosing technolog
 | Estimates far off | Refresh statistics, split the query |
 | Large sort or spill to disk | Fewer columns and rows earlier; more memory last |
 | Same heavy part computed many times | Materialise it |
-| `where date(created_at) = '2026-01-05'` | `where created_at >= '2026-01-05' and created_at < '2026-01-06'` |
+| `where date(created_at) = '2026-01-05'` | `where created_at >= timestamptz '2026-01-05 00:00+00' and created_at < timestamptz '2026-01-06 00:00+00'` (PostgreSQL; write the zone in your dialect's literal, or the session's zone moves the day) |
 
 **Row stores (PostgreSQL, MySQL):** indexes that match filters, then order: equality columns first, range last. Every index slows writing. **Column stores (warehouses):** partitioning and clustering by the columns that are filtered most, and few columns.
 
@@ -45,7 +45,7 @@ Prefer built-in functions; Python row functions are slow, vectorised ones better
 
 | Situation | Reasonable choice |
 |---|---|
-| Small company, one application database | A PostgreSQL replica, dbt or plain SQL, a scheduler, a BI tool |
+| Small company, one application database | A separate, writable PostgreSQL (or DuckDB) filled from a read replica, dbt or plain SQL, a scheduler, a BI tool. A streaming replica itself is read-only: dbt cannot build tables there |
 | Files and analysis on one machine | DuckDB or Polars with Parquet |
 | Several sources, several analysts | Managed cloud warehouse and managed ingestion |
 | Very large, several engines, ML and BI on the same data | Object storage with an open table format |

@@ -16,10 +16,10 @@ import threading, time
 import cv2
 
 class LatestFrame:
-    """Keeps only the newest frame of a stream and reconnects when it breaks."""
+    """Newest frame of a stream, each frame handed out once. Reconnects when it breaks. One consumer."""
     def __init__(self, url: str, retry_s: float = 2.0):
         self.url, self.retry_s = url, retry_s
-        self._lock, self._frame, self._t = threading.Lock(), None, 0.0
+        self._cond, self._item = threading.Condition(), None      # item: (frame, time) not yet read
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, daemon=True); self._thread.start()
 
@@ -31,20 +31,28 @@ class LatestFrame:
                 ok, frame = cap.read()
                 if not ok:
                     break
-                with self._lock:
-                    self._frame, self._t = frame, time.monotonic()
+                with self._cond:
+                    self._item = (frame, time.monotonic())
+                    self._cond.notify()
             cap.release()
+            with self._cond:
+                self._item = None                                # a dead camera's last picture is not live
             self._stop.wait(self.retry_s)
 
-    def read(self, max_age_s: float = 1.0):
-        """Newest frame (BGR), or None if there is none or it is too old: treat None as a fault."""
-        with self._lock:
-            fresh = self._frame is not None and time.monotonic() - self._t <= max_age_s
-            return self._frame.copy() if fresh else None
+    def read(self, timeout_s: float = 1.0, max_age_s: float = 1.0):
+        """Waits for a frame not seen yet: (BGR frame, arrival time), or None: treat None as a fault."""
+        fresh = lambda: self._item is not None and time.monotonic() - self._item[1] <= max_age_s
+        with self._cond:
+            if not self._cond.wait_for(fresh, timeout=timeout_s):
+                return None
+            item, self._item = self._item, None
+            return item
 
     def close(self):
         self._stop.set(); self._thread.join(timeout=5)
 ```
+
+Aynı kareyi iki kez vermek donmuş kamera izlenimi yaratır, tek yanlış alarmı k isabete çevirir ve takipçiye yerinde duran nesneler verir. Hız ve gecikme için geliş zamanlarını kullan; kameranın kendi gecikmesi buna eklenir.
 
 OpenCV **BGR** verir, çoğu ağ RGB bekler. Bunu unutmak "yayından sonra kötüleşti"nin sık nedenidir. RTSP'de TCP ile taşıma, biraz gecikme karşılığında bozuk görüntüleri önler.
 
@@ -62,7 +70,7 @@ OpenCV **BGR** verir, çoğu ağ RGB bekler. Bunu unutmak "yayından sonra köt�
 
 ## 3. Kamera sistemin parçasıdır
 
-İzle: görüntü yok, donmuş görüntü (art arda aynı kareler), fazla karanlık ya da parlak, bulanık (Laplacian varyansını bu kameranın normal değeriyle karşılaştır), kaymış (referans resimle karşılaştır), örtülü, kirli. Her birinin alarmı ve tanımlı davranışı vardır. Hiçbir şey görmeyen sistem "kusur yok" dememelidir.
+İzle: görüntü yok, donmuş görüntü (ekrandaki saat maskelenmişken yeni kareler arasında birkaç saniye boyunca neredeyse hiç fark olmaması: saat donmuş görüntünün üzerinde işlemeye devam edebilir), fazla karanlık ya da parlak, bulanık (sahnenin sabit ve karşıtlığı yüksek bir bölümünde Laplacian varyansı, gündüz ya da gece için normal değerle karşılaştırılır: boş sahne onu düşürür, gece gürültüsü yükseltir), kaymış (kenarları ya da özellikleri referans resimle hizala), örtülü, kirli. Her birinin alarmı ve tanımlı davranışı vardır. Hiçbir şey görmeyen sistem "kusur yok" dememelidir.
 
 Şunları da izle: geçen haftanın aynı saatine göre saatlik tespit, düşük güven payı, işleme süresi, sıcaklık. Veri koruma kuralları içinde rastgele bir örneği ve kuşkulu vakaları sonraki eğitim için sakla.
 
@@ -74,7 +82,7 @@ Resmi kutusuyla ve nedeniyle göster. "Yanlış" demek tek tık olsun; bu senin 
 
 ## 5. OCR ve belgeler
 
-1. **Türüne karar ver:** dijital PDF (metni doğrudan al, OCR yok), temiz tarama, telefon fotoğrafı, sahnedeki yazı, el yazısı.
+1. **Türüne sayfa sayfa karar ver:** dijital PDF, tarayıcının gizli metin katmanı eklediği tarama, temiz tarama, telefon fotoğrafı, sahnedeki yazı, el yazısı; tek PDF bunları karıştırabilir. Metni yalnızca gerçek dijital metin içeren sayfadan doğrudan al: sayfayı kaplayan resim yok, bozuk karakter yok (hatalı yazı tipi tablosu), resim ya da kaşe içinde önemli bilgi yok. O zaman bile okuma sırasını ve tabloları koordinatlardan kur.
 2. **Hazırla:** döndür, düzelt, perspektifi gider, yaklaşık 300 dpi ya da en az 20-30 piksel yüksekliğinde karakter, karşıtlık. Sert siyah beyaz çevirme eski motorlara yardım eder, modernlere zarar verir.
 3. **Seç:** temiz baskıya klasik motor; fotoğrafa ve birçok yazıya sinirsel OCR; tablo, form ve ilişkilere belge ya da çok kipli model. Kendi dilinde, kendi 50 belgende dene.
 4. **Çıkar:** konumuyla anahtar kelimeler ya da şemalı düzen modeli veya çok kipli model.

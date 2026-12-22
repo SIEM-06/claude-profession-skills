@@ -26,7 +26,9 @@ Adlar ve sıralamalar birkaç ayda bir değişir: güncel karşılaştırmalara 
 
 ## 3. Küçük nesneler
 
-Şu sırayla: optik ve mesafe; daha büyük girdi; **örtüşmeli karolar** (örtüşme en büyük küçük nesneden geniş, sınırlarda birleştir, büyük nesneler için görüntünün bütününü de çalıştır); ilgili bölgeyi kırpmak; yüksek çözünürlüklü çıktı katmanı olan model. Karolar hesap süresini sayıları kadar katlar.
+Şu sırayla: optik ve mesafe; daha büyük girdi; **örtüşmeli karolar** (örtüşme, karoların bulması gereken en büyük nesneden geniş; büyük nesneler için görüntünün bütününü de çalıştır); ilgili bölgeyi kırpmak; yüksek çözünürlüklü çıktı katmanı olan model. Karolar hesap süresini sayıları kadar katlar.
+
+Karolarda iki şey ters gider. Karo sınırında kesilen kutu, bütün kutuyla olağan birleştirme için çok az örtüşür ve çift kalır: komşu karo nesneyi kapsıyorsa iç sınıra değen kutuları at ya da sınıf bazında, kesişimin **küçük** kutuya oranına göre birleştir (bu, aynı sınıftan büyük nesnenin önündeki küçük nesneyi de yutabilir). Ayrıca küçültülmüş bütün görüntülerle eğitilen tespitçi başka bir ölçek görür: boşları da dahil, aynı boyuttaki karolarla eğit.
 
 ## 4. Kutuları birleştirmek
 
@@ -62,18 +64,45 @@ def postprocess(boxes, scores, labels, conf=0.35, iou=0.6):
 2. Harekete dayalı atama (örtüşmeyle Kalman filtresi, ByteTrack türü). Nesneler kesişiyor ya da kayboluyorsa görünüş özellikleri ekle.
 3. Ayarlar: kaybolan iz ne kadar yaşar, yeni izi kaç isabet onaylar, hangi örtüşme kabul edilir.
 
-**İnsan ya da araç saymak:** kare başına kutuyu değil, yönüyle birlikte çizgiyi geçen izleri say. İz çizginin iki yanında da onaylanmış olmalı; bu, çizgideki titremeyi giderir.
+**İnsan ya da araç saymak:** kare başına kutuyu değil, yönüyle birlikte çizgiyi geçen izleri say. İz çizginin iki yanında da onaylanmış olmalı; bu, çizgideki titremeyi giderir. Aşağıdaki sayaç bunu ölü bölge ve art arda k kareyle yapar.
 
 ```python
+import math
+
+def side(p, q, r):
+    return (q[0]-p[0])*(r[1]-p[1]) - (q[1]-p[1])*(r[0]-p[0])
+
 def crossed(prev, cur, a, b):
-    """+1 or -1 when the path prev->cur crosses the segment a->b, else 0. Points are (x, y)."""
-    side = lambda p, q, r: (q[0]-p[0])*(r[1]-p[1]) - (q[1]-p[1])*(r[0]-p[0])
+    """+1 or -1 when prev->cur crosses the segment a->b (ends included), else 0. A point on the line is no crossing."""
     s0, s1 = side(a, b, prev), side(a, b, cur)
-    t0, t1 = side(prev, cur, a), side(prev, cur, b)
-    if (s0 >= 0) != (s1 >= 0) and (t0 >= 0) != (t1 >= 0):
-        return 1 if s1 >= 0 else -1
-    return 0
+    if s0 * s1 >= 0 or side(prev, cur, a) * side(prev, cur, b) > 0:
+        return 0
+    return 1 if s1 > 0 else -1
+
+class LineCounter:
+    """Counts a track once it has been k frames in a row beyond the dead zone (band, in pixels) on the other side."""
+    def __init__(self, a, b, band=5.0, k=3):
+        self.a, self.b, self.band, self.k = a, b, band, k
+        self.state = {}                                  # track id -> [last confirmed point, its side, new side, hits]
+
+    def update(self, track_id, point):
+        d = side(self.a, self.b, point) / math.dist(self.a, self.b)
+        now = 0 if abs(d) <= self.band else (1 if d > 0 else -1)
+        st = self.state.setdefault(track_id, [None, 0, 0, 0])
+        if now == 0 or now == st[1]:
+            if now:
+                st[0] = point
+            st[2:] = [0, 0]
+            return 0
+        st[2:] = [now, st[3] + 1 if st[2] == now else 1]
+        if st[3] < self.k:
+            return 0
+        result = crossed(st[0], point, self.a, self.b) if st[0] else 0
+        st[:] = [point, now, 0, 0]
+        return result
 ```
+
+Biten izlerin durumunu sil. `band` değerini duran bir nesnenin titremesinden, `k` değerini görüntü hızından ve en hızlı nesneden belirle.
 
 Yerde duran şeylerde kutunun alt orta noktasını kullan; o zemin düzlemindedir, merkez değildir. Yoğun kalabalıkta kutu yerine yoğunluk tahmini.
 

@@ -7,7 +7,6 @@ Model seçerken veya ayarlarken, zaman serisi tahmini yaparken, öneri sistemi k
 scikit-learn 1.10 ile denendi. Önce kurulu sürüme bak; örneğin yeni `LogisticRegression` sürümleri düzenlileştirmeyi eskilerden farklı yönetir.
 
 ```python
-import numpy as np
 from sklearn.compose import make_column_selector, make_column_transformer
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import HistGradientBoostingClassifier
@@ -33,14 +32,14 @@ boosted = HistGradientBoostingClassifier(
     categorical_features="from_dtype", random_state=0,
 )
 
-cv = StratifiedKFold(5, shuffle=True, random_state=0)   # replace with a time or group split when needed
+cv = StratifiedKFold(5, shuffle=True, random_state=0)   # or a time or group split; for groups also pass groups= below
 for name, model in {"dummy": DummyClassifier(), "linear": linear, "boosted": boosted}.items():
     r = cross_validate(model, X, y, cv=cv, scoring=["average_precision", "roc_auc", "neg_log_loss"])
-    ap = r["test_average_precision"]
-    print(f"{name:8s} PR-AUC {ap.mean():.3f} ± {ap.std():.3f}  ROC-AUC {r['test_roc_auc'].mean():.3f}")
+    print(f"{name:8s}", "  ".join(f"{k[5:]} {v.mean():.3f} ± {v.std():.3f}"
+                                   for k, v in r.items() if k.startswith("test_")))
 ```
 
-İki not. `X` içindeki kategoriler pandas `category` sütunu olmalı. Ayrıca buradaki `early_stopping=True` eğitim katından **rastgele** bir doğrulama parçası ayırır; zamana bağlı ya da gruplu veride bu iyimserdir. O durumda daha ileri tarihli ya da ayrılmış gruplardan oluşan kendi setini `fit(X, y, X_val=..., y_val=...)` ile ver (yeni scikit-learn sürümleri kabul eder) ya da iterasyon sayısını kendi katlarında bul.
+İki not. `X` içindeki kategoriler pandas `category` sütunu olmalı; bu boosting modeli sütun başına en çok 255 değer kabul eder. Fazlası için seyrek değerleri birleştir, sütunu kodla (`features.md`) ya da LightGBM veya CatBoost kullan. Ayrıca buradaki `early_stopping=True` eğitim katından **rastgele** bir doğrulama parçası ayırır; zamana bağlı ya da gruplu veride bu iyimserdir. O durumda daha ileri tarihli ya da ayrılmış gruplardan oluşan kendi setini `fit(X, y, X_val=..., y_val=...)` ile ver (yeni scikit-learn sürümleri kabul eder) ya da iterasyon sayısını kendi katlarında bul.
 
 ## 2. Gradient boosting ayarı
 
@@ -54,7 +53,7 @@ Sıra, arama aracından daha önemlidir:
 
 - 30-100 denemelik rastgele ya da Bayesçi arama, ızgara aramasını geçer. Öğrenme oranını ve düzenlileştirmeyi logaritmik ölçekte örnekle.
 - Ayarı yalnızca geliştirme verisinde yap. 100 denemenin en iyisi yukarı yanlıdır; hiçbir denemenin görmediği veride doğrula.
-- Ayarın getirisi kat yayılımından küçükse dur. Özelliklere ve etiketlere bak.
+- Getiriyi aynı katlarda, ayarlı ve ayarsız model arasındaki kat bazlı farklarla ölç. Ortalama fark, bu farkların yayılımı yanında küçükse ya da kararı değiştirmeyecek kadar azsa dur. Özelliklere ve etiketlere bak.
 - Seçtikten sonra bütün geliştirme verisiyle, yaklaşık bulunan iterasyon sayısında yeniden eğit.
 
 ## 3. Boosting dışında bir şey ne zaman
@@ -79,7 +78,7 @@ Düz tablo verisinde derin öğrenme, aynı katlarda ayarlanmış boosting'e kar
 - **Önceden bilinen girdiler** (takvim, planlı kampanya, fiyat) gelecekteki değerlerini kullanabilir. Hava durumunda yalnızca o gün elde olan *tahmin* kullanılabilir.
 - **Metrikler:** hacim için MAE ya da WAPE, seriler arası karşılaştırma için MASE (1'in üstü naif tahminden kötü), kantiller için pinball kaybı. MAPE sıfıra yakın patlar ve düşük tahmini kayırır.
 - **Stok ve personel kantil ister.** Yok satmanın bedeli fazla stokun dört katıysa %80 kantilinde sipariş ver: 4 / (4 + 1).
-- Satış talep değildir: stok yokken gelen sıfır satış, eksik değerdir.
+- Satış talep değildir. Rafın boşaldığı günde, biraz satış olmuş olsa bile, talep **en az** satılan kadardır. Bu günleri işaretle. Atmak tahmini aşağı çeker, çünkü stok en yoğun günlerde biter; kaçan talebi saatlik satıştan ya da benzer şubelerden tahmin et ya da sansürlü değer kabul eden bir kayıp kullan.
 
 ## 5. Sıralama ve öneri
 

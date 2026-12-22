@@ -23,18 +23,19 @@ If somebody multiplies the score by money, 0.2 must mean 20%.
 
 - Plot predicted against observed rate in bins with counts. Report log loss or Brier score, which reward calibration and separation together.
 - Resampling and class weights shift probabilities systematically. Random forests compress them towards the middle, and boosting trained too long becomes over-confident. Models trained with log loss and stopped in time are often reasonable, but check the curve for every model.
-- Fit the calibrator on data the model did not train on. Sigmoid needs less data; isotonic is more flexible and overfits when positives are few (as a rough guide, under a thousand calibration rows).
+- Fit the calibrator on data the model did not train on. Sigmoid needs less data; isotonic is more flexible and overfits when the rarer class is small. As a rough guide use sigmoid below a thousand calibration rows or a few hundred positives. `CalibratedClassifierCV` splits at random by default; for time-ordered data calibrate on a later held-out window with `CalibratedClassifierCV(FrozenEstimator(model))`.
 - Recheck after deployment. Calibration breaks first when the base rate moves.
 
 ## 3. Threshold from costs
 
-For calibrated probabilities with constant costs and correct decisions costing nothing:
+For calibrated probabilities, first ask what acting costs when it was the right call:
 
 ```text
-act when  p  >=  cost_FP / (cost_FP + cost_FN)
+acting costs c every time and prevents a loss L:   act when  p  >=  c / L
+only wrong decisions cost anything:                act when  p  >=  cost_FP / (cost_FP + cost_FN)
 ```
 
-Example: reviewing a good transaction costs 5, missing a fraud costs 200. Threshold = 5 / 205 = 0.024, not 0.5. If costs vary per case (the amount at stake), decide per case: act when `p × amount_saved > cost_of_action`.
+The first line is the usual case: a review, a call, or a discount is paid for on true positives too. Example: every review costs 5, a missed fraud costs 200. Threshold = 5 / 200 = 0.025, not 0.5. With a 50 discount that saves 100, the first line gives 0.50 and the second a wrong 0.33. If the action works only some of the time, L is the loss times its success rate. If costs vary per case (the amount at stake), decide per case: act when `p × amount_saved > cost_of_action`.
 
 With scikit-learn, tune it by cross-validation on the training data:
 
@@ -43,13 +44,13 @@ import numpy as np
 from sklearn.metrics import confusion_matrix, make_scorer
 from sklearn.model_selection import TunedThresholdClassifierCV
 
-def negative_cost(y_true, y_pred, cost_fp=5, cost_fn=200):
+def negative_cost(y_true, y_pred, cost_fp=5, cost_fn=200, cost_tp=5):
     tn, fp, fn, tp = confusion_matrix(y_true, y_pred, labels=[0, 1]).ravel()
-    return -(cost_fp * fp + cost_fn * fn) / len(y_true)
+    return -(cost_fp * fp + cost_fn * fn + cost_tp * tp) / len(y_true)
 
 tuned = TunedThresholdClassifierCV(
     model, scoring=make_scorer(negative_cost), cv=5,
-    thresholds=np.linspace(0.001, 0.5, 200),
+    thresholds=np.geomspace(0.001, 0.99, 300),   # fine steps near 0, where rare events sit
 ).fit(X_train, y_train)
 print(tuned.best_threshold_)
 ```

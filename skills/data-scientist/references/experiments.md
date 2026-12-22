@@ -36,8 +36,9 @@ n_per_group(0.05, 0.005)     # 5.0% to 5.5%: 31,231 per group
 - Halving the effect you want to detect needs about **four times** the sample.
 - For averages: n per group ≈ 16 × variance ÷ difference² (80% power, 5% two-sided).
 - **Traffic is fixed?** Turn it round: smallest detectable difference ≈ 4 × √(variance ÷ n per group), with variance p(1 − p) for a proportion.
-- **Assigned by group** (shop, school, region) or measured per session: multiply n by the design effect 1 + (m − 1) × ICC, where m is the cluster size and ICC the similarity within clusters. With m = 50 and ICC = 0.05 you need 3.45 times as many.
-- Duration = needed users ÷ eligible users per day. Run whole weeks, at least one, usually two or more.
+- **Assigned by group** (shop, school, region): multiply n by the design effect 1 + (m − 1) × ICC, where m is the cluster size and ICC the similarity within clusters. With m = 50 and ICC = 0.05 you need 3.45 times as many. Clusters of very different size need more: use m × (1 + CV²) in place of m, with CV = standard deviation ÷ mean of the sizes. Under about 40 clusters, plan with t values or by simulation.
+- **Assigned by user, measured per session or order:** do not use that formula. With Y and X the user's numerator and denominator and R = mean(Y) ÷ mean(X), put variance = (var(Y) + R² var(X) − 2R cov(X, Y)) ÷ mean(X)² into the formula for averages; n is then **users**.
+- **Duration:** needed users = n per group × number of groups. Do not divide by daily users, because the same people come back: look up how many **different** eligible users past periods of 1, 2, 3, and 4 weeks reached. Run whole weeks, usually two or more, then wait for the metric's own window (7 days for a 7-day conversion) before reading.
 - **Not enough traffic?** Test a bolder change, use a metric closer to the change, reduce variance, accept a larger smallest effect, or do not test: decide on other evidence and measure before and after with humility. Do not run an underpowered test and read tea leaves. Its "wins" are exaggerated on average.
 
 **Variance reduction (CUPED):** subtract the part predicted by the same user's behaviour before the test. The gain depends on the correlation ρ: variance shrinks to (1 − ρ²) of its size. Use only data from **before** assignment.
@@ -72,10 +73,12 @@ def diff_in_proportions(x_a, n_a, x_b, n_b, level=0.95):
 | Interval | Reading |
 |---|---|
 | Entirely above the smallest useful effect | Ship |
-| Above zero, but includes trivial effects | Real, perhaps not worth it: weigh cost |
+| Above zero, but includes trivial effects | Real. Ship if the estimate is useful and the change is cheap to keep; otherwise weigh cost |
 | Includes zero and useful effects | Unclear: the test was too small to tell |
 | Includes zero, excludes useful effects | A useful effect is unlikely: drop it |
 | Below zero | Harmful: stop |
+
+The second row is the common success. `n_per_group` gives an 80% chance to exclude **zero**; if the true gain equals the smallest useful effect, the whole interval lies above that effect only 2.5% of the time. If the decision needs the whole interval above a hurdle, size the test for the expected gain minus the hurdle.
 
 ## 5. Common ways to fool yourself
 

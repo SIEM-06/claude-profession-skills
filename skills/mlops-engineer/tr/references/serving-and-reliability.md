@@ -32,7 +32,7 @@ log = logging.getLogger("scoring")
 state: dict = {}
 
 class Features(BaseModel):
-    model_config = ConfigDict(extra="forbid")               # unknown fields are an error, not a surprise
+    model_config = ConfigDict(extra="forbid")               # unknown fields are an error; needs a versioned path
     tenure_days: int = Field(ge=0, le=36500)
     orders_30d: int = Field(ge=0)
 
@@ -52,15 +52,15 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 @app.get("/livez")
-def livez(): return {"ok": True}                            # the process runs
+async def livez(): return {"ok": True}                      # the process runs; async, so never queued behind /score
 
 @app.get("/readyz")
-def readyz(response: Response):                             # it can take traffic
+async def readyz(response: Response):                       # it can take traffic
     if "model" not in state:
         response.status_code = 503
     return {"ready": "model" in state}
 
-@app.post("/score")
+@app.post("/v1/score")
 def score(f: Features) -> Score:                            # plain def: runs in a thread, does not block the loop
     rid, start = str(uuid.uuid4()), time.perf_counter()
     try:
@@ -79,8 +79,9 @@ def score(f: Features) -> Score:                            # plain def: runs in
 
 `load_model` sana aittir: `score` metodu olan bir nesne ve sürüm döndürür.
 
+- **Probe'lar.** `async` kalsınlar: düz `def` probe, skorlamayla aynı thread havuzunda sıra bekler; yük altında Kubernetes sağlıklı kopyaları yeniden başlatır ve yükü ağırlaştırır. Uvicorn portu ancak `lifespan` modeli yükledikten sonra açar; yavaş yüklemeye startup probe ver, trafik süreçten önce kesilsin diye kısa bir `preStop` gecikmesi ekle.
 - **Kayıtları ayarla.** Python varsayılan olarak INFO satırlarını ve `extra` alanlarını atar. INFO düzeyinde JSON handler kullan, tahmin kaydının gerçekten ulaştığını kontrol et. Kişisel özellikleri maskele.
-- **Thread'ler.** Düz `def` uçlar thread havuzunda çalışır; NumPy, PyTorch ya da boosting kütüphanesi kendi thread'lerini açar. `OMP_NUM_THREADS` ya da kütüphanenin ayarıyla işçi × thread sayısını çekirdek sayısı içinde tut, yoksa en yavaş istekler çok daha yavaşlar. Her işçi süreci modelin kendi kopyasını tutar: bellek = işçi × model.
+- **Thread'ler.** Düz `def` uçlar işçi başına 40 thread'lik havuzda çalışır; NumPy, PyTorch ya da boosting kütüphanesi kendi thread'lerini açar. Bir işçinin aynı anda skorladığı isteği sınırla (semafor, fazlasına 429) ve `OMP_NUM_THREADS` ya da kütüphanenin ayarıyla işçi × aynı anda istek × kütüphane thread'i sayısını çekirdek sayısı içinde tut. İstek başına bir kütüphane thread'i iyi bir başlangıçtır. Modelin birkaç thread'den çağrılmaya uygun olduğunu kontrol et. Her işçi süreci modelin kendi kopyasını tutar: bellek = işçi × model.
 - Her hatayı yakalamak servisi ayakta tutar ama bir hatayı yedek yanıtların arkasına gizleyebilir. Yedek oranının alarm istemesi bundandır.
 
 Kimlik doğrulama, hız sınırı ve metrikleri ağ geçidinde ya da burada ekle. Liveness basit kalsın: veritabanını kontrol ederse, veritabanı kesintisi bütün sağlıklı kopyaları yeniden başlatır.
@@ -122,4 +123,4 @@ kopya = süren istek ÷ bir kopyanın aynı anda işlediği ÷ hedef doluluk, + 
 
 ## 8. Maliyet
 
-Etiketlenmiş kaynaklardan model ve ekip bazında **bin tahmin başına maliyeti** bil. Olağan israf, sırasıyla: boş duran GPU, gereğinden büyük makine, açık unutulan geliştirme kaynağı, sonsuza kadar saklanan kayıt, kimsenin ihtiyaç duymadığı yeniden eğitim, kimsenin bakmadığı varlıkları skorlamak. Bütçe koy, %50, %80 ve %100'de alarm kur, sağlayıcı izin veriyorsa kesin sınır belirle.
+Etiketlenmiş kaynaklardan model ve ekip bazında **bin tahmin başına maliyeti** bil. Olağan israf, sırasıyla: boş duran GPU, gereğinden büyük makine, açık unutulan geliştirme kaynağı, sonsuza kadar saklanan kayıt, kimsenin ihtiyaç duymadığı yeniden eğitim, kimsenin bakmadığı varlıkları skorlamak. Bütçe koy, %50, %80 ve %100'de ve harcama aniden arttığında alarm kur. Kesin sınırı geliştirme hesaplarına, toplu işlere ve tek tek müşterilere koy. Canlı servisin hesabındaki kesin sınır, yoğun bir günü kesintiye çevirir; orada hız sınırı ve daha ucuz bir yedek kullan.

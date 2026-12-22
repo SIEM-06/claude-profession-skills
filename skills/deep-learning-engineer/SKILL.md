@@ -51,7 +51,7 @@ An exported or quantised model is a new model. Compare its outputs with the orig
 | Fine-tuning | Vision: train the new head briefly, then unfreeze with a backbone learning rate about 10 times smaller. Text encoders: train everything from the start at 1e-5 to 5e-5 |
 | Optimiser | AdamW; no weight decay on biases and normalisation layers |
 | Learning rate | Found by a short sweep on a log scale; then warm-up and cosine decay |
-| Batch size | The largest that fits comfortably; it is a speed knob first |
+| Batch size | Two numbers. Per GPU: the largest that fits comfortably, for speed. Per optimiser step: 16 to 64 for text fine-tuning, 64 to 512 for vision, and small enough that an epoch still has many steps; retune the learning rate when it changes |
 | Precision | bfloat16 autocast where the hardware supports it; float16 needs a gradient scaler |
 | Gradient clipping | Global norm 1.0 for transformers and recurrent networks; log the norm |
 | Normalisation | LayerNorm or GroupNorm when batches per GPU are small; BatchNorm needs a decent batch |
@@ -91,6 +91,8 @@ Fix, and evidence that it worked
 
 ## Quality gate
 
+- [ ] The split has no leakage: grouped by patient, speaker, or video, ordered by time where that applies, near-duplicates checked, normalisation fitted on training data only.
+- [ ] The reported score comes from a test set that early stopping, checkpoint choice, and tuning never saw.
 - [ ] The model overfitted one batch before any long run.
 - [ ] Inputs were inspected after preprocessing.
 - [ ] Train and validation preprocessing differ only where intended (augmentation).

@@ -42,17 +42,20 @@ from fact_order f
 left join dim_customer d
   on  d.customer_id = f.customer_id
   and f.ordered_at >= d.valid_from
-  and f.ordered_at <  coalesce(d.valid_to, timestamp '9999-12-31');
+  and (d.valid_to is null or f.ordered_at < d.valid_to);
 ```
+
+History starts on the day the first snapshot ran, so older orders find no version and get an empty segment. Set the first version's `valid_from` to the customer's creation date or an early fixed date, and say in the documentation that this part is assumed.
 
 ## 4. SQL patterns that prevent errors
 
 **Keep the latest version** with a complete tie-break, or the result changes between runs:
 
 ```sql
-select * from (
-  select *, row_number() over (partition by order_id
-                               order by updated_at desc, _loaded_at desc, _row_hash) as rn
+select order_id, customer_id, status, amount_eur, updated_at from (
+  select *, row_number() over (partition by order_id        -- without "nulls last", PostgreSQL and Snowflake
+                               order by updated_at desc nulls last,         -- put an empty updated_at first
+                                        _loaded_at desc nulls last, _row_hash) as rn
   from raw_orders
 ) t where rn = 1;
 ```
@@ -105,12 +108,13 @@ commit;
 select order_id, customer_id, status, amount_eur, updated_at
 from {{ ref('stg_shop__orders') }}
 {% if is_incremental() %}
-where updated_at >= (select coalesce({{ dbt.dateadd('day', -3, 'max(updated_at)') }},
-                                     cast('1900-01-01' as timestamp)) from {{ this }})
+where updated_at >= (select coalesce(
+    cast({{ dbt.dateadd('day', -3, 'max(updated_at)') }} as {{ dbt.type_timestamp() }}),   -- BigQuery returns datetime
+    cast('1900-01-01' as {{ dbt.type_timestamp() }})) from {{ this }})
 {% endif %}
 ```
 
-The `coalesce` matters: if the first run loaded no rows, `max` is null and the table would stay empty for ever, with green runs. The three-day overlap catches late rows; `unique_key` keeps the overlap from duplicating. Rows later than that are lost, so compare counts with the source weekly, and rebuild fully from time to time if that is affordable. If the source can hold two versions of one key in the window, deduplicate first or the merge fails. A merge **never removes** rows deleted at the source: carry a `deleted_at` flag, or compare all keys regularly.
+The `coalesce` matters: if the first run loaded no rows, `max` is null and the table would stay empty for ever, with green runs. The three-day overlap catches late rows; `unique_key` keeps the overlap from duplicating. Rows later than that are lost, so compare counts with the source weekly, and rebuild fully from time to time if that is affordable. If the source can hold two versions of one key in the window, deduplicate first or the merge fails. A merge **never removes** rows deleted at the source: carry a `deleted_at` flag, or compare all keys regularly. One row dated in the future moves `max` past everything that follows, and later runs load nothing while staying green: set such rows aside in staging. On a large table the merge reads the whole target unless it is clustered by the key; never narrow the target by `updated_at`, or an update to an old order is inserted as a second row.
 
 **Type 2 history in dbt** is a `snapshot`: strategy `timestamp` with a reliable `updated_at`, otherwise `check`. It sees only the state at each run, so changes between two runs are lost. Snapshot the raw source, state how hard deletes are treated, and never rebuild it from scratch: the past cannot be fetched again.
 
@@ -122,4 +126,4 @@ The `coalesce` matters: if the first run loaded no rows, `max` is null and the t
 select event_id, user_id, occurred_at, kind from {{ ref('stg_app__events') }}
 ```
 
-Set `event_time` on the parent models too, or every batch reads the whole table. All times are UTC. Backfill with `dbt run --select my_model --event-time-start "2026-01-01" --event-time-end "2026-02-01"`, and repeat only failed batches with `dbt retry`. Some adapters need `unique_key` or `partition_by` as well; check yours.
+Set `event_time` on the parent models too. Without it dbt does not filter the parent, so every batch processes all dates: slow at best, and duplicated rows on adapters that delete one time slice and insert the rest. All times are UTC. Backfill with `dbt run --select my_model --event-time-start "2026-01-01" --event-time-end "2026-02-01"`, and repeat only failed batches with `dbt retry`. Some adapters need `unique_key` or `partition_by` as well; check yours.

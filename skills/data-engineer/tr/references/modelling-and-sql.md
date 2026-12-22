@@ -42,17 +42,20 @@ from fact_order f
 left join dim_customer d
   on  d.customer_id = f.customer_id
   and f.ordered_at >= d.valid_from
-  and f.ordered_at <  coalesce(d.valid_to, timestamp '9999-12-31');
+  and (d.valid_to is null or f.ordered_at < d.valid_to);
 ```
+
+Geçmiş, ilk snapshot'ın çalıştığı gün başlar; daha eski siparişler sürüm bulamaz ve segmenti boş kalır. İlk sürümün `valid_from` değerini müşterinin oluşturulma tarihine ya da erken bir sabit tarihe çek, bu kısmın varsayım olduğunu da belgede yaz.
 
 ## 4. Hatayı önleyen SQL kalıpları
 
 **Son sürümü tut,** eşitliği tamamen bozacak sıralamayla; yoksa sonuç çalıştırmadan çalıştırmaya değişir:
 
 ```sql
-select * from (
-  select *, row_number() over (partition by order_id
-                               order by updated_at desc, _loaded_at desc, _row_hash) as rn
+select order_id, customer_id, status, amount_eur, updated_at from (
+  select *, row_number() over (partition by order_id        -- without "nulls last", PostgreSQL and Snowflake
+                               order by updated_at desc nulls last,         -- put an empty updated_at first
+                                        _loaded_at desc nulls last, _row_hash) as rn
   from raw_orders
 ) t where rn = 1;
 ```
@@ -105,12 +108,13 @@ commit;
 select order_id, customer_id, status, amount_eur, updated_at
 from {{ ref('stg_shop__orders') }}
 {% if is_incremental() %}
-where updated_at >= (select coalesce({{ dbt.dateadd('day', -3, 'max(updated_at)') }},
-                                     cast('1900-01-01' as timestamp)) from {{ this }})
+where updated_at >= (select coalesce(
+    cast({{ dbt.dateadd('day', -3, 'max(updated_at)') }} as {{ dbt.type_timestamp() }}),   -- BigQuery returns datetime
+    cast('1900-01-01' as {{ dbt.type_timestamp() }})) from {{ this }})
 {% endif %}
 ```
 
-`coalesce` önemlidir: ilk çalıştırma hiç satır yüklemezse `max` null olur ve tablo yeşil çalıştırmalarla sonsuza kadar boş kalır. Üç günlük örtüşme geç satırları yakalar; `unique_key` örtüşmenin tekrar üretmesini önler. Daha geç gelen satırlar kaybolur, bu yüzden sayıları haftalık kaynakla karşılaştır ve bütçe izin veriyorsa ara sıra baştan kur. Kaynak pencerede aynı anahtarın iki sürümünü tutabiliyorsa önce tekilleştir, yoksa merge hata verir. Merge, kaynakta silinen satırları **asla kaldırmaz**: `deleted_at` bayrağı taşı ya da bütün anahtarları düzenli karşılaştır.
+`coalesce` önemlidir: ilk çalıştırma hiç satır yüklemezse `max` null olur ve tablo yeşil çalıştırmalarla sonsuza kadar boş kalır. Üç günlük örtüşme geç satırları yakalar; `unique_key` örtüşmenin tekrar üretmesini önler. Daha geç gelen satırlar kaybolur, bu yüzden sayıları haftalık kaynakla karşılaştır ve bütçe izin veriyorsa ara sıra baştan kur. Kaynak pencerede aynı anahtarın iki sürümünü tutabiliyorsa önce tekilleştir, yoksa merge hata verir. Merge, kaynakta silinen satırları **asla kaldırmaz**: `deleted_at` bayrağı taşı ya da bütün anahtarları düzenli karşılaştır. Gelecek tarihli tek bir satır `max` değerini sonraki her şeyin ötesine taşır ve sonraki çalıştırmalar yeşil kalırken hiçbir şey yüklemez: bu satırları staging'de ayır. Büyük tabloda merge, hedef anahtara göre kümelenmemişse hedefin tamamını okur; hedefi asla `updated_at` ile daraltma, yoksa eski siparişin güncellemesi ikinci satır olarak eklenir.
 
 **dbt'de tip 2 geçmiş** `snapshot` ile olur: güvenilir `updated_at` varsa `timestamp` stratejisi, yoksa `check`. Yalnızca her çalıştırmadaki durumu görür, iki çalıştırma arasındaki değişiklik kaybolur. Ham kaynağın snapshot'ını al, kalıcı silmelerin nasıl ele alındığını yaz ve asla baştan kurma: geçmiş yeniden çekilemez.
 
@@ -122,4 +126,4 @@ where updated_at >= (select coalesce({{ dbt.dateadd('day', -3, 'max(updated_at)'
 select event_id, user_id, occurred_at, kind from {{ ref('stg_app__events') }}
 ```
 
-Üst modellerde de `event_time` ayarla, yoksa her parça bütün tabloyu okur. Bütün zamanlar UTC'dir. Backfill: `dbt run --select my_model --event-time-start "2026-01-01" --event-time-end "2026-02-01"`; yalnızca başarısız parçaları `dbt retry` ile yinele. Bazı adaptörler `unique_key` ya da `partition_by` da ister; seninkine bak.
+Üst modellerde de `event_time` ayarla. Yoksa dbt üst modeli filtrelemez ve her parça bütün tarihleri işler: en iyi ihtimalle yavaş olur, tek zaman dilimini silip hepsini ekleyen adaptörlerde satırlar çoğalır. Bütün zamanlar UTC'dir. Backfill: `dbt run --select my_model --event-time-start "2026-01-01" --event-time-end "2026-02-01"`; yalnızca başarısız parçaları `dbt retry` ile yinele. Bazı adaptörler `unique_key` ya da `partition_by` da ister; seninkine bak.

@@ -26,7 +26,7 @@ Elde olan: resimler, etiketler, bugünkü süreç ve hata oranı
 
 ### 2. Önce görüntüyü iyileştir
 
-Bir insan o çözünürlükteki görüntüde göremiyorsa model de göremez. Pratik kural: güvenilir tespit için en küçük ayrıntı boyunca yaklaşık 10 piksel, sınıflandırmak için daha fazlası. Ulaşılmıyorsa: mercek, mesafe, çözünürlük, ışık ya da görüntüyü karolara bölmek. `references/images-and-data.md` dosyasını oku.
+Bir insan o çözünürlükteki görüntüde göremiyorsa model de göremez. İki kez hesapla: kamera görüntüsünde ve **ağın girdi boyutunda**. Gerçek görüntülerle doğrulanacak başlangıç değerleri: çizik gibi ince ve karşıtlığı yüksek bir çizginin eni boyunca 3-4 kamera pikseli, enini ölçmek için yaklaşık 10; genel nesne tespitçisi için ağ girdisinde kısa kenarda 16-32 piksel, sınıflandırmak için daha fazlası. Kamera görüntüsünde azsa: mercek, mesafe, sensör, ışık; karolar hiç yakalanmamış ayrıntıyı geri getiremez. Orada yeterli ama küçültmede kayboluyorsa: daha büyük girdi ya da karolar. `references/images-and-data.md` dosyasını oku.
 
 ### 3. Soruyu yanıtlayan en basit görevi seç
 

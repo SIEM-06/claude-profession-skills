@@ -48,11 +48,11 @@ Read this when writing prompts, deciding what goes into the context, or building
 ## 4. Building retrieval
 
 1. **Parse.** Look at the extracted text of the ugliest ten files. Tables, columns, scans, headers, and footers break here, and nothing later repairs it.
-2. **Chunk** along the structure (headings, clauses, functions). Start around 300 to 800 tokens with the heading path attached. Keep tables whole, with their title.
+2. **Chunk** along the structure (headings, clauses, functions). Start around 300 to 800 tokens with the heading path attached. Keep tables whole, with their title. Check the input limit of the embedding model and the reranker: many cut off silently at 512 tokens, the reranker counts question and chunk together, and languages other than English use more tokens per word. Split a longer table by rows and repeat its header.
 3. **Give chunks their context.** "It rises to 15% in the second year" is useless alone. Prepend document title, section, date, or a generated sentence that situates the chunk. Anthropic reported in 2024 that contextual embeddings plus contextual BM25 cut top-20 retrieval failures by 49%, and by 67% with reranking, on their datasets. Expect a different number on yours.
 4. **Search both ways:** keyword (BM25) catches codes, names, and exact terms; embeddings catch paraphrase. Combine with reciprocal rank fusion.
 5. **Rerank** the top 50 to 150 with a cross-encoder and keep the top 5 to 20.
-6. **Filter by metadata** (product, version, language, date) and **by permission**, inside the search query.
+6. **Filter by metadata** (product, version, language, date) and **by permission**, inside both the keyword and the vector query. Test a narrow filter: many vector indexes pick the nearest candidates first and filter afterwards, so a small customer gets few results or none. Look for filtered or iterative search, or partition by customer.
 7. **Handle the question:** rewrite follow-ups into standalone questions; split multi-part questions; search in the documents' language.
 8. **Generate with citations,** then verify in code that the cited IDs were in the context, and that quoted text appears in the source.
 
@@ -63,7 +63,7 @@ def reciprocal_rank_fusion(rankings: list[list[str]], k: int = 60) -> list[str]:
     """Merge ranked lists of ids (best first). Uses ranks, so score scales do not matter."""
     score = defaultdict(float)
     for ranking in rankings:
-        for rank, doc_id in enumerate(ranking, start=1):
+        for rank, doc_id in enumerate(dict.fromkeys(ranking), start=1):   # an id counts once per list
             score[doc_id] += 1.0 / (k + rank)
     return sorted(score, key=score.get, reverse=True)
 ```
@@ -87,7 +87,7 @@ Build 50 to 100 questions with the passages that answer them. Write questions as
 
 ## 6. Keeping it right
 
-- Reindex on change, and **delete** what was deleted. Withdrawn policies in the index are a classic incident.
+- Reindex when content **or permissions** change, and **delete** what was deleted. Withdrawn policies and withdrawn access rights left in the index are classic incidents. For sensitive documents, check the user's current rights on the retrieved ids again before the model sees them.
 - Store source, version, and date with each chunk. Prefer the newest valid version; let the answer mention conflicts.
 - Changing the embedding model means re-embedding everything. Record model and version with the index.
 - Log question, retrieved IDs, and answer, so any complaint can be replayed.

@@ -35,7 +35,7 @@ Ask one question: **what will be new in production?** Hold that out.
 | Both | Group and time: test on new entities in the later period, and report old entities separately |
 | Neither, rows are truly independent | Stratified random split |
 
-- Leave a gap between train and validation at least as long as the label window (plus the action gap, if there is one), or the label of the last training rows overlaps the validation period.
+- Leave a gap between train and validation, and again before the final test period, at least as long as the full label delay: action gap, label window, and reporting lag (a chargeback can take months). Otherwise the last training labels overlap the next period, or were not yet known on the day the model would have been trained.
 - Keep one final test period closed. Every look at it spends some of its value.
 - Cross-validate on the development part to compare options. One split cannot tell a 0.5-point improvement from luck.
 
@@ -55,17 +55,21 @@ When there are many rows per date (a panel), `TimeSeriesSplit` on rows will cut 
 import numpy as np
 
 def panel_time_splits(dates, n_splits=4, valid_days=28, gap_days=7):
-    """Yield (train_idx, valid_idx) for a panel: whole days only, with a gap."""
+    """List of (train_idx, valid_idx) for a panel: whole days only, with a gap."""
     dates = np.asarray(dates, dtype="datetime64[D]")
-    end = dates.max() + np.timedelta64(1, "D")
+    if np.isnat(dates).any():
+        raise ValueError("missing dates")
+    end, splits = dates.max() + np.timedelta64(1, "D"), []
     for k in range(n_splits, 0, -1):
         valid_end = end - np.timedelta64((k - 1) * valid_days, "D")
         valid_start = valid_end - np.timedelta64(valid_days, "D")
         train_end = valid_start - np.timedelta64(gap_days, "D")
         train = np.flatnonzero(dates < train_end)
         valid = np.flatnonzero((dates >= valid_start) & (dates < valid_end))
-        if len(train) and len(valid):
-            yield train, valid
+        if not len(train) or not len(valid):
+            raise ValueError(f"empty fold before {valid_end}: too little history")
+        splits.append((train, valid))
+    return splits   # a list, so several models can reuse it
 ```
 
 ## 4. Is the difference real?

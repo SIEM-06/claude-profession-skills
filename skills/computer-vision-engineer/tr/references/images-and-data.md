@@ -11,7 +11,7 @@ görüş alanı            ≈ sensör genişliği × mesafe / odak uzaklığı 
 hareket bulanıklığı    = mm/sn hız × sn pozlama × mm başına piksel      (piksel)
 ```
 
-Örnek: görüş alanı 400 mm, kamera 2448 piksel geniş: mm başına 6,1 piksel. 0,3 mm'lik çizik 1,8 piksel kaplar: çok az. 10 piksel için mm başına 33 piksel, yani yaklaşık 73 mm'lik görüş ya da birkaç kamera gerekir. 500 mm/sn'lik bant, 1 ms pozlamada ve mm başına 6,1 pikselde 3 piksel bulanıklaşır; 0,2 ms'de 0,6 piksel.
+Örnek: görüş alanı 400 mm, kamera 2448 piksel geniş: mm başına 6,1 piksel. 0,3 mm'lik çizik 1,8 piksel kaplar: çok az. Karşıtlığı yüksek bir çiziği bulmaya yeten 3-4 piksel için mm başına 10-13 piksel gerekir: yaklaşık 185-245 mm'lik görüş, yani iki ya da üç kamera. Enini ölçmek için (yaklaşık 10 piksel) mm başına 33 piksel, yani yaklaşık 73 mm'lik görüş gerekir. 500 mm/sn'lik bant, 1 ms pozlamada ve mm başına 6,1 pikselde 3 piksel bulanıklaşır; 0,2 ms'de 0,6 piksel.
 
 Bu rakamlar üst sınırdır: gerçekte neyin ayırt edildiğini merceğin keskinliği, odak ve alan derinliği belirler. Test kartına ya da gerçek parçaya bak.
 
@@ -19,7 +19,8 @@ Bu rakamlar üst sınırdır: gerçekte neyin ayırt edildiğini merceğin keski
 
 ## 2. Işık ve kamera
 
-- Işığı sabit tut: kendi lamban, gün ışığına karşı kapak, sabit pozlama, kazanç ve beyaz dengesi. Otomatik ayarlar görüntüyü çekimden çekime değiştirir.
+- **İç mekân, denetimli ortam:** ışığı kendi lambanla, gün ışığına karşı kapakla ve sabit pozlama, kazanç ve beyaz dengesiyle sabit tut. Otomatik ayarlar görüntüyü çekimden çekime değiştirir.
+- **Dış mekân ya da değişen ışık:** sabit pozlama öğlen bembeyaz, gece simsiyah görüntü verir. Sınırlı otomatik pozlama kullan: en uzun pozlama (hareket bulanıklığı) ve en yüksek kazanç (gürültü). Gündüz ve gece (kızılötesi) kipi arasındaki geçişi dene.
 - Yön ortaya çıkarır: çizik ve kabartma için alçak yan ışık, dış hat ve delik için arka ışık, parlak parça için yaygın ışık, parlamaya karşı polarize filtre.
 - Hızlı harekette global shutter; rolling shutter hareketliyi eğer.
 - İşaretli sabit montaj. Kamera yerine konabilsin diye konumu ve ayarları kaydet.

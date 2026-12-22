@@ -17,7 +17,7 @@ Read this when choosing a model, deciding on or running a fine-tune, hosting a m
 
 Read the licence of open weights: some restrict commercial use, user numbers, or training other models. "Open" is not a licence.
 
-**Break-even volume** (million tokens per month) = fixed monthly cost (GPUs, share of on-call work) ÷ API price per million, blended at **your** ratio of input to output. Then check that the measured throughput at your latency limit can deliver this volume. If not, add GPUs and calculate again. An idle GPU is the most expensive token there is.
+**Break-even volume** (million tokens per month) = fixed monthly cost (GPUs, share of on-call work) ÷ API price per million, blended at **your** ratio of input to output and **after** cache and batch discounts. Count the GPUs for the busiest hour at your latency limit, plus a spare for failures and deployments. The peak is often 3 to 10 times the average, so sizing by the monthly average makes self-hosting look several times cheaper than it is. An idle GPU is the most expensive token there is.
 
 ## 2. Should you fine-tune?
 
@@ -41,11 +41,12 @@ from datasets import Dataset
 from peft import LoraConfig
 from trl import SFTConfig, SFTTrainer
 
-rows = Dataset.from_list([{"messages": [
-    {"role": "user", "content": "..."}, {"role": "assistant", "content": "..."}]}])   # your data
+rows = Dataset.from_list([{                     # your data; in this format only the completion is learned
+    "prompt": [{"role": "user", "content": "..."}],
+    "completion": [{"role": "assistant", "content": "..."}]}])
 
 trainer = SFTTrainer(
-    model=MODEL_ID,                         # a model whose licence allows this
+    model=MODEL_ID,                         # a chat model whose licence allows this
     args=SFTConfig(
         output_dir="out", num_train_epochs=2, learning_rate=1e-4,
         per_device_train_batch_size=2, gradient_accumulation_steps=8,
@@ -61,7 +62,7 @@ trainer.train()
 Run with TRL 1.20 on a tiny model. Check argument names against your version; they have been renamed several times. This version turns bfloat16 on by default, so a dry run on a CPU needs `use_cpu=True`. Then the usual failures:
 
 - **Wrong chat template** between training and serving. Print one fully rendered training example, with special tokens, and compare it with what the server sends.
-- Loss computed on the user's text when only the answer should be learned (see the `assistant_only_loss` and prompt-completion options).
+- Loss computed on the user's text when only the answer should be learned. That is what plain `messages` data does by default. Use prompt and completion as above, or `assistant_only_loss=True` for conversations with several turns; it needs a chat template with `{% generation %}` markers, which TRL adds only for the model families it knows.
 - No end-of-turn token learned: the model never stops.
 - Test cases, or paraphrases of them, in the training data.
 - **Regression elsewhere.** Test general ability and safety behaviour before and after; fine-tuning can weaken refusals.

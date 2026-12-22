@@ -44,7 +44,7 @@ Work from an approved still (image to video), in short shots, one action and one
 - Automatic: size, duration, black frames, clipping, readable text (OCR), similarity to the reference, safety filter.
 - By eye: a fixed checklist, and blind comparisons between versions.
 - Aggregate scores (FID, CLIP score) compare models in bulk; they do not tell whether **this** picture is usable.
-- Main business metric: **acceptance rate**, and cost per accepted asset = generation cost ÷ acceptance rate + review time.
+- Main business metric: **acceptance rate**, and cost per accepted asset = (generation cost + cost of reviewing one attempt) ÷ acceptance rate + finishing work. Rejected attempts are reviewed too, and at 10 to 30% acceptance review is often the larger part.
 
 ## 6. Rights and honesty
 

@@ -16,7 +16,7 @@ Test eklerken, arayüz üzerinde anlaşırken, olay yönetirken ya da hassas ver
 | Kilit sütunların dağılımı | Birim ya da para birimi değişimi | Uyar |
 
 - Yanlış veri eski veriden kötüyse **durdur**, yoksa **uyar.** Buna tüketiciyle karar ver.
-- **Yaz, test et, yayımla:** gizli tabloya kur, test et, sonra değiştir. Tüketici test edilmemiş hali hiç görmez.
+- **Yaz, test et, yayımla:** gizli tabloya kur, test et, sonra değiştir. Tüketici test edilmemiş hali hiç görmez. `dbt build` tek başına bunu yapmaz: önce tabloyu değiştirir, sonra test eder; hata yalnızca alttaki modelleri durdurur. Ayrı bir şemaya ya da dala kur, testler geçince değiştir.
 - Sınırları geçmişten belirle. Hep başarısız olan test, insanlara testleri yok saymayı öğretir.
 - Başarısız satırlar saklanır; inceleme örneklerle başlar.
 
@@ -25,14 +25,17 @@ Test eklerken, arayüz üzerinde anlaşırken, olay yönetirken ya da hassas ver
 Gün ve kaynak bazında karşılaştır: satır sayısı, tekil anahtar, ana tutarların toplamı, en erken ve en geç zaman.
 
 ```sql
-select coalesce(s.d, t.d) as d, s.n as source_n, t.n as target_n, s.amt as source_amt, t.amt as target_amt
-from (select order_date as d, count(*) n, sum(amount) amt from src_orders group by 1) s
-full outer join (select order_date as d, count(*) n, sum(amount_eur) amt from mart_orders group by 1) t on s.d = t.d
-where s.n is distinct from t.n or abs(coalesce(s.amt, 0) - coalesce(t.amt, 0)) > 0.01
+select coalesce(s.d, t.d) as d, s.n as source_n, t.n as target_n, s.keys as source_keys, t.keys as target_keys,
+       s.amt as source_amt, t.amt as target_amt
+from (select order_date as d, count(*) as n, count(distinct order_id) as keys, sum(amount_eur) as amt
+      from src_orders where ordered_at < :cutoff group by 1) s
+full outer join (select order_date as d, count(*) as n, count(distinct order_id) as keys, sum(amount_eur) as amt
+      from mart_orders where ordered_at < :cutoff group by 1) t on s.d = t.d
+where s.n is distinct from t.n or s.keys is distinct from t.keys or s.amt is distinct from t.amt
 order by 1;
 ```
 
-İki tarafın da kesim saati aynı olmalı, yoksa bugün hep farklı çıkar.
+İki tarafın da kesim saati aynı olmalı, yoksa bugün hep farklı çıkar; para birimi de aynı olmalı. Tam ondalık tutarlar birebir tutmalı; toleransı yalnızca kur çevriminin yuvarladığı yerde tanı. Tutan satır sayısı tek başına az şey kanıtlar: bir sipariş iki kez, bir başkası hiç yoksa sayı yine aynıdır.
 
 ## 3. Üretici ile tüketici arasında sözleşme
 
@@ -74,7 +77,7 @@ Kullanıcılara erken söyle ("salıdan beri satış rakamları yanlış, kullan
 
 ## 6. Hassas veri
 
-- Sütunları girişte sınıflandır. Kimsenin ihtiyacı olmayanı kopyalama.
+- Sütunları ham katmana inmeden **önce** sınıflandır. Kimsenin ihtiyaç duymadığı kişisel veriyi atmak ya da token'a çevirmek, "önce hamı yükle" kuralının istisnasıdır. Gereken kişisel veriyi token ile birleşen ayrı bir tabloda tut; böylece ham dosyalar ve geçmiş kopyaları onu taşımaz, biri silinmek istediğinde de değişmeden kalabilir.
 - E-posta ya da telefonu hash'lemek anonimleştirme değil takma addır: bilinen değerler hash'lenip karşılaştırılabilir. Anahtarlı hash ya da token kullan, yine de kişisel veri say.
 - Role göre erişim, ambarda satır ve sütun kuralları, erişim kayıtları.
 - **Silme her yere ulaşmalı:** ham dosyalar, kopyalar, kendi döngüsünde yedekler, dışa aktarımlar, eğitim setleri. Kişiden tablolara harita tut. Zamanda geri gidebilen tablo biçimlerinde silinen satır, eski kopyalar süresi dolana kadar kalır.

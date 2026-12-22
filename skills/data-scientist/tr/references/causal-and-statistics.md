@@ -29,7 +29,7 @@ Bu yüzden "eldeki her şeyi kontrol et" yanlıştır. Yalnızca müdahaleden **
 
 - **Başlangıç tarihleri farklı** farkların farkında, alışılmış iki yönlü sabit etkiler regresyonu, etkiler değişkense çok yanlı olabilir. Kademeli başlangıç için geliştirilmiş tahminci kullan.
 - Benzer geçmiş eğilimler varsayımı destekler, kanıtlamaz.
-- Standart hataları müdahalenin atandığı düzeyde kümele. Az kümede (yaklaşık 30-40'ın altı) olağan hatalar fazla küçüktür; wild cluster bootstrap ya da CR2 gibi küçük örnek düzeltmesi kullan.
+- Standart hataları müdahalenin atandığı düzeyde kümele. Az kümede (yaklaşık 30-40'ın altı) olağan hatalar fazla küçüktür; wild cluster bootstrap ya da CR2 gibi küçük örnek düzeltmesi kullan. **Müdahale gören** kümeleri de say: yalnızca bir ya da birkaç taneyse, toplam 50 küme olsa bile bunların hepsi yanılır. O zaman etkiyi, müdahale görmemiş her kümeyi sırayla görmüş sayınca çıkan "etkilerle" karşılaştır.
 - Duyarlılık cümlesi yaz: gizli bir etken bu etkiyi silmek için ne kadar güçlü olmalıydı?
 
 **Tek başına öncesi ve sonrası** en zayıf tasarımdır: mevsim, eğilim ve **ortalamaya dönüş** (en kötü şubeler zaten düzelir) başarı gibi görünür.
@@ -48,8 +48,9 @@ Bu yüzden "eldeki her şeyi kontrol et" yanlıştır. Yalnızca müdahaleden **
 ```python
 import statsmodels.formula.api as smf
 
-fit = smf.ols("spend ~ treated + tenure + C(region)", data=df).fit(
-    cov_type="cluster", cov_kwds={"groups": df["store_id"]})     # no missing values in these columns
+d = df[["spend", "treated", "tenure", "region", "store_id"]].dropna().astype({"treated": int})   # report how many go
+fit = smf.ols("spend ~ treated + tenure + C(region)", data=d).fit(
+    cov_type="cluster", cov_kwds={"groups": d["store_id"]})
 print(fit.params["treated"], fit.conf_int().loc["treated"].tolist())
 ```
 
@@ -57,18 +58,20 @@ print(fit.params["treated"], fit.conf_int().loc["treated"].tolist())
 
 | Karşılaştırma | Olağan seçim | Varsayım tutmuyorsa |
 |---|---|---|
-| İki bağımsız ortalama | Welch t-testi | Bootstrap; permütasyon testi |
-| İki eşli ortalama | Farklarda eşli t-testi | Wilcoxon işaretli sıra |
+| İki bağımsız ortalama | Welch t-testi | Bootstrap; t istatistiğinde permütasyon testi |
+| İki eşli ortalama | Farklarda eşli t-testi | Ortalama fark için bootstrap ya da işaret değiştirme testi |
 | İki oran | Fark için aralık | Küçük sayılarda Fisher ya da Barnard |
-| Birkaç ortalama | ANOVA, sonra düzeltmeli planlı karşılaştırmalar | Kruskal-Wallis |
+| Birkaç ortalama | Önceden planlanmış karşılaştırmalar, düzeltmeyle; genel yanıt için Welch ANOVA | Bootstrap |
 | Kategoriler | Ki-kare | Fisher; nadir hücreleri birleştir |
 | İki sayının ilişkisi | Grafikle Pearson | Spearman |
 | Zaman başına sayım | Poisson; varyans ortalamayı aşıyorsa negatif binom | |
 | Olaya kadar süre | Kaplan-Meier, Cox | |
 
+Sıra testleri (Mann-Whitney, Wilcoxon, Kruskal-Wallis) bir grubun değerlerinin daha büyük olma eğilimini sorar, ortalamanın farklı olup olmadığını değil. Soru ortalama ciroysa onların yerine koyma.
+
 Karar vermek için normallik testi yapma; büyük örnekte her şeyi, küçükte hiçbir şeyi reddeder. Grafiğe bak. Bağımsızlık normallikten çok daha önemlidir.
 
-**Bootstrap** neredeyse her istatistik için aralık verir: bağımsız birimleri yeniden örnekle, hesapla, yüzdelikleri al. En büyük değer gibi uçlarda ve çok az birimde çalışmaz.
+**Bootstrap** neredeyse her istatistik için aralık verir: bağımsız birimleri yeniden örnekle, hesapla, yüzdelikleri al (çarpık veride BCa). En büyük değer gibi uçlarda çalışmaz; yaklaşık 20-30 birimin altında aralıkları fazla dar çıkar.
 
 ## 5. Sık yanlış kullanılan sözler
 
@@ -80,4 +83,4 @@ Karar vermek için normallik testi yapma; büyük örnekte her şeyi, küçükte
 
 ## 6. Küçük sayılar
 
-Yaklaşık 30 birimin altında: her noktayı göster, kesin yöntem ya da bootstrap kullan, alt gruplardan kaçın, yüzdeden kaçın ("%43" değil "7'de 3"). n vakada sıfır olay: %95 üst sınır yaklaşık 3/n.
+Yaklaşık 30 birimin altında: her noktayı göster, kesin yöntem ya da permütasyon kullan, alt gruplardan kaçın, yüzdeden kaçın ("%43" değil "7'de 3"). n vakada sıfır olay: tek yönlü %95 üst sınır 1 − 0,05^(1/n). Yaklaşık 30 vakadan sonra bu 3/n'ye yakındır; 5 vakada %60 değil %45'tir.

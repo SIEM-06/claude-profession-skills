@@ -24,7 +24,7 @@ Eğitimi tekrarlanabilir yaparken, CI/CD ya da registry kurarken veya yeni model
 ```
 
 - Her adım girdisini depodan okur, çıktısını depoya yazar. Gizli durum olmadığı için her adım yeniden çalıştırılabilir.
-- Adımlar idempotenttir: aynı çalışma tarihi aynı çıktı yerini tamamen yeniden yazar. Modeller istisnadır: her çalıştırma kendi kimliğiyle yazılır ve hiç değiştirilmez.
+- Adımlar güvenle yeniden çalıştırılabilir. Eğitim anlık görüntüleri, özellikler, değerlendirmeler ve modeller çalıştırma kimliğiyle yazılır ve hiç değiştirilmez; yoksa backfill'den sonra eski model yeniden kurulamaz. Çalışma tarihinin bölümünü yeniden yazmak eğitim verisi için değil, toplu **skorlar** için doğrudur.
 - Parametreler dışarıdan gelir: çalışma tarihi, veri penceresi, ayar sürümü. Kodun içinde asla `today()` yok.
 - Veri doğrulamada erken dur. Pahalı olan eğitimdir.
 - Karşılaştırma için son N çalıştırmayı girdileriyle sakla.
@@ -45,6 +45,7 @@ CI'da tam kalitede eğitme. CI mekanizmanın çalıştığını, hat modelin ça
 ## 4. Kapı
 
 ```python
+import math
 from dataclasses import dataclass
 
 @dataclass(frozen=True)
@@ -62,22 +63,22 @@ def check(candidate: dict[str, float], current: dict[str, float] | None, gates: 
             problems.append(f"{g.metric}: missing"); continue
         sign = 1 if g.higher_is_better else -1
         value = candidate[g.metric]
-        if value != value:
-            problems.append(f"{g.metric}: NaN"); continue
+        if value is None or not math.isfinite(value):          # None: an empty segment
+            problems.append(f"{g.metric}: not a number ({value})"); continue
         if g.limit is not None and sign * value < sign * g.limit:
             problems.append(f"{g.metric}: {value:.4f} fails the limit {g.limit}")
         if g.max_drop is not None and current is not None:
             if g.metric not in current:
                 problems.append(f"{g.metric}: no value for the current model"); continue
-            if current[g.metric] != current[g.metric]:
-                problems.append(f"{g.metric}: current model has NaN"); continue
+            if current[g.metric] is None or not math.isfinite(current[g.metric]):
+                problems.append(f"{g.metric}: current model has no valid value"); continue
             drop = sign * (current[g.metric] - value)
             if drop > g.max_drop:
                 problems.append(f"{g.metric}: {drop:.4f} worse than current, allowed {g.max_drop}")
     return problems
 
 gates = [Gate("pr_auc", limit=0.40, max_drop=0.005),
-         Gate("recall_new_customers", max_drop=0.02),
+         Gate("recall_new_customers", limit=0.50, max_drop=0.02),   # without a floor, small drops add up
          Gate("p95_ms", limit=80, max_drop=10, higher_is_better=False)]
 ```
 
@@ -95,10 +96,10 @@ from mlflow import MlflowClient
 client = MlflowClient()
 client.set_model_version_tag("churn", version="12", key="validation", value="passed")
 client.set_registered_model_alias("churn", alias="champion", version="12")
-# Serving loads "models:/churn@champion". Rollback: point the alias at the previous version.
+# The deployment resolves the alias once and pins "models:/churn/12". Rollback: redeploy the previous release unit.
 ```
 
-Taşınan alias, modeli açılışta yüklemiş serviste hiçbir şeyi değiştirmez. Servisin bunu nasıl alacağına karar ver (yeniden başlatma, yeniden yükleme, yeniden yayın), çözülen sürüm numarasını kaydet ve test et. Denetlenen ortamlarda sabit sürümle yeniden yayını tercih et; böylece neyin ne zaman canlıda olduğunu Git gösterir.
+Çalışan servisler `models:/churn@champion` adresini kendileri yüklemesin. Alias taşındıktan sonra yeniden başlayan ya da otomatik ölçeklemeyle eklenen kopya, yeni modeli eski imaja canary'yi atlayarak yükler; komşuları ise hâlâ eskisini sunar. Sürümü yayında sabitle, açılışta kaydet, neyin ne zaman canlıda olduğunu Git göstersin. Modeli ve kodu her çalışmada baştan yükleyen toplu iş, aldığı sürümü kaydediyorsa alias kullanabilir.
 
 **Feature store gerekli mi?** Yalnızca birkaç model özellik paylaşıyor **ve** bir kısmı düşük gecikmeyle çevrimiçi okunuyorsa. Ondan önce test edilmiş tek dönüşüm ve bakımlı bir tablo yeter. Kullanıyorsan üç şeyi kontrol et: eğitim okumaları geçmişteki bir anın haliyle yapılıyor, çevrimiçi ve çevrimdışı değerler uyuşuyor (her gün bir örnek karşılaştır), bayat özellik alarm veriyor.
 
@@ -116,7 +117,7 @@ Taşınan alias, modeli açılışta yüklemiş serviste hiçbir şeyi değişti
 - Durdurma koşullarını başlamadan **önce** yaz: hata oranı, gecikme, pozitif tahmin payı, koruyucu bir iş metriği.
 - Kullanıcıyı aynı sürümde tut (kullanıcı kimliğinin hash'iyle böl).
 - Canary'yi dünle değil **aynı zamandaki** kontrol grubuyla karşılaştır.
-- Özellik ya da şema değişikliği iki yayında yapılır: önce yenisi eskisinin yanında kabul edilir, sonra eskisi kaldırılır.
+- Özellik ya da şema değişikliği üç adımdır: sunucu yeni alanı eskisinin yanında kabul eder, çağıranlar göndermeye başlar, geri alma süresi geçince eskisi kaldırılır. Bilinmeyen alanı reddeden sunucu, çağıranlar yeni alan gönderdikten sonra geri alınamaz; bunun için yol sürümünü değiştir (`/v2/score`).
 
 ## 7. Geri alma
 

@@ -49,7 +49,7 @@ def report(model):
         print(f"{name:50s} grad={g:.2e} weight={w:.2e} ratio={g / (w + 1e-12):.1e}")
 ```
 
-- `torch.autograd.set_detect_anomaly(True)` NaN üreten işlemi söyler. Yavaştır; yalnızca birkaç adım için aç.
+- `torch.autograd.set_detect_anomaly(True)` **geri geçişi** NaN üreten işlemi söyler. İleri geçiş çıktılarına ve sonsuzlara bakmaz. Yavaştır; yalnızca birkaç adım için aç.
 - Katman başına aktivasyonun ortalamasını, standart sapmasını ve sıfır oranını kaydeden forward hook'lar.
 - **Bağımlılık testi:** kaybı yalnızca `i` numaralı çıktının toplamı yap, girdiye kadar geri yay ve yalnızca `i` örneğinin gradyanı olduğunu doğrula. `eval()` modunda yap, çünkü BatchNorm eğitimde örnekleri meşru olarak karıştırır. Batch boyutunda karışmayı ortaya çıkarır.
 - Doğru olduğu bilinen bir uygulamayla karşılaştır: aynı ağırlık, aynı girdi, ilk farka kadar katman katman.
@@ -58,7 +58,7 @@ def report(model):
 
 1. Son sağlam checkpoint'ten, aynı batch ile yeniden üret.
 2. Girdi sonlu mu? Hedef aralıkta mı? Sınıf sayısını aşan indeks CPU'da anlaşılır hata verir; okunur mesaj için oraya geç.
-3. İleri geçişte mi, geri geçişte mi? Anomali modu söyler.
+3. İleri geçişte mi, geri geçişte mi? `backward()` öncesinde `torch.isfinite(loss)` kontrol et. Sonlu değilse ilk bozuk katmanı forward hook ile bul. Kayıp sonlu, gradyan değilse işlemi anomali modu söyler.
 4. float32 dene. Kayboluyorsa neden sayı aralığıdır: daha erken normalize et, kaybı ve softmax'i float32'de tut ya da bfloat16 kullan.
 5. Sıfırda `sqrt`, `log`, bölme ve `norm` ara (`sqrt(0)` gradyanı sonsuzdur). Epsilon'u fonksiyonun **içine** ekle.
 6. Öğrenme oranını düşür, ısınmayı uzat, kırp. Yalnızca bu yardımcı oluyorsa neyin büyüdüğünü bul: gradyan normunu kaydet.

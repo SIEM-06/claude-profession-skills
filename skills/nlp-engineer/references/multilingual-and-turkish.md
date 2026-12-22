@@ -26,12 +26,13 @@ import unicodedata
 _LOWER, _UPPER = str.maketrans({"I": "ı", "İ": "i"}), str.maketrans({"ı": "I", "i": "İ"})
 
 def tr_lower(s: str) -> str:
-    return unicodedata.normalize("NFC", s).translate(_LOWER).lower()
+    return unicodedata.normalize("NFC", s).replace("i\u0307", "i").translate(_LOWER).lower()
 
 def tr_upper(s: str) -> str:
-    return unicodedata.normalize("NFC", s).translate(_UPPER).upper()
+    return unicodedata.normalize("NFC", s).replace("i\u0307", "i").translate(_UPPER).upper()
 
 assert tr_lower("IŞIK İZMİR") == "ışık izmir" and tr_upper("ışık izmir") == "IŞIK İZMİR"
+assert tr_lower("İZMİR".lower()) == "izmir"      # repairs text that was lowercased wrongly before it reached you
 ```
 
 Apply it only to Turkish text: "WIFI" and "INFO" become "wıfı" and "ınfo". For mixed text and matching, one robust way is an extra folded field in which i, ı, İ, I become the same letter. **Do not** lowercase for a pretrained cased model. For an uncased Turkish model look up how its training text was lowercased, and do the same. In databases and search engines choose a Turkish collation or analyser explicitly, and test with ISPARTA/ısparta, ISPANAK/ıspanak, and İZMİR/izmir.
@@ -65,24 +66,31 @@ import re
 from decimal import Decimal
 
 def parse_tr_amount(s: str) -> Decimal | None:
-    """The single amount in `s` in Turkish format, or None if there is none, several, a percentage, or
-    another format. "1.234" is read as 1234: ambiguous if your sources mix number formats."""
-    if re.search(r"(?i)y[uü]zde", s):
+    """The single amount in `s` in Turkish format. None if there is none or several, or if it is a percentage,
+    a code, or unclear. "1.234" is read as 1234: ambiguous if your sources mix number formats."""
+    found = list(re.finditer(r"\d(?:[\d.,]*\d)?", s))                       # whole number first, then check it
+    if len(found) != 1 or re.search(r"(?i)\by[uü]zde(?!n)", s):           # "yüzde 18", but not "bu yüzden"
         return None
-    found = re.findall(r"((?<![^\W_])[%(\-−])?\s*(\d(?:[\d.,]*\d)?)\s*(%?)", s)        # whole number first, then check it
-    if len(found) != 1:
+    number, before, after = found[0].group(), s[:found[0].start()], s[found[0].end():]
+    if not re.fullmatch(r"([1-9]\d{0,2}(\.\d{3})+|\d+)(,\d{1,2})?", number):
         return None
-    before, number, after = found[0]
-    if before == "%" or after or not re.fullmatch(r"([1-9]\d{0,2}(\.\d{3})+|\d+)(,\d{1,2})?", number):
+    if before.rstrip().endswith("%") or after.lstrip().startswith("%"):
+        return None
+    if re.search(r"[\w.,]$|\w[-−]$|[-−]\s+$", before):                     # ".50", "X250", "A-1250", "Toplam - 250"
+        return None
+    if not re.match(r"\s*(TL|TRY|₺)?(?![\w])(?![-−/]\w)", after):
+        return None
+    brackets = before.endswith("("), after.startswith(")")
+    if brackets == (True, False):                                         # "(250,00 TL)": a remark or a minus?
         return None
     value = Decimal(number.replace(".", "").replace(",", "."))
-    return -value if before else value                          # "-250,00" and "(250,00)" are negative
+    return -value if before.endswith(("-", "−")) or all(brackets) else value
 
 assert parse_tr_amount("Toplam 1.250,50 TL") == Decimal("1250.50")
-assert parse_tr_amount("İade: -1.250,00 TL") == Decimal("-1250")
-assert parse_tr_amount("Sipariş A-1250") == Decimal("1250")      # a hyphen after a letter is not a minus
-assert parse_tr_amount("%18") is None and parse_tr_amount("yüzde 18") is None
-assert parse_tr_amount("12.50 TL") is None      # not Turkish format: ask, do not guess
+assert parse_tr_amount("Bu yüzden 250 TL iade istiyorum") == Decimal("250")
+assert parse_tr_amount("İade: -1.250,00 TL") == parse_tr_amount("(1.250,00)") == Decimal("-1250")
+unclear = ["%18", "yüzde 18", "12.50 TL", ".50 TL", "Sipariş A-1250", "Toplam - 250,00 TL", "10-20 TL"]
+assert all(parse_tr_amount(x) is None for x in unclear)                  # ask, do not guess
 ```
 
 ## 3. Turkish test set, minimum

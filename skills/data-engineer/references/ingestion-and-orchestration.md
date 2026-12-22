@@ -32,17 +32,20 @@ RETRY = {429, 500, 502, 503, 504}
 MAX_WAIT = 300.0        # longer than this: give up and let the scheduler retry later
 
 def _wait(resp, attempt: int) -> float:
-    header = resp.headers.get("Retry-After") if resp is not None else None
+    header = (resp.headers.get("Retry-After") or "").strip() if resp is not None else ""
     if header:
-        if header.isdigit():
+        if header.isdecimal():
             return float(header)
         try:
-            return max(0.0, (parsedate_to_datetime(header) - datetime.now(timezone.utc)).total_seconds())
+            when = parsedate_to_datetime(header)
+            when = when if when.tzinfo else when.replace(tzinfo=timezone.utc)
+            return max(0.0, (when - datetime.now(timezone.utc)).total_seconds())
         except (TypeError, ValueError):
             pass
     return min(60.0, 2 ** attempt) * random.uniform(0.5, 1.0)
 
 def get(session: requests.Session, url: str, params: dict, attempts: int = 6) -> dict:
+    reason: object = None
     for attempt in range(attempts):
         resp = None
         try:
@@ -50,20 +53,23 @@ def get(session: requests.Session, url: str, params: dict, attempts: int = 6) ->
             if resp.status_code not in RETRY:
                 resp.raise_for_status()                  # 4xx: a real mistake, fail now
                 return resp.json()
-        except (requests.ConnectionError, requests.Timeout):
-            pass
+            reason = f"HTTP {resp.status_code}"
+        except requests.exceptions.SSLError:
+            raise                                        # a certificate problem does not go away by waiting
+        except (requests.ConnectionError, requests.Timeout, requests.exceptions.ChunkedEncodingError) as e:
+            reason = e
         if attempt < attempts - 1:
             wait = _wait(resp, attempt)
             if wait > MAX_WAIT:
                 raise RuntimeError(f"server asks to wait {wait:.0f} s: {url}")
             time.sleep(wait)
-    raise RuntimeError(f"gave up after {attempts} attempts: {url}")
+    raise RuntimeError(f"gave up after {attempts} attempts: {url}: {reason}")
 
-def pages(session, url, params) -> Iterator[list[dict]]:
+def pages(session, url, params) -> Iterator[dict]:
     cursor, seen = None, set()
     while True:
         body = get(session, url, {**params, **({"cursor": cursor} if cursor else {})})
-        yield body["items"]
+        yield body                                       # the whole response: save it, then read body["items"]
         cursor = body.get("next_cursor")
         if not cursor:
             return

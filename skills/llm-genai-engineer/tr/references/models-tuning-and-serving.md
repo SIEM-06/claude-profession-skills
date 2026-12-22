@@ -17,7 +17,7 @@ Model seçerken, ince ayara karar verirken ya da yaparken, model barındırırke
 
 Açık ağırlıkların lisansını oku: bazıları ticari kullanımı, kullanıcı sayısını ya da başka model eğitmeyi kısıtlar. "Açık" bir lisans değildir.
 
-**Başa baş hacim** (ayda milyon token) = sabit aylık maliyet (GPU, nöbet payı) ÷ **senin** girdi çıktı oranına göre harmanlanmış milyon token API fiyatı. Sonra gecikme sınırında ölçülen hızın bu hacmi verebildiğini kontrol et. Vermiyorsa GPU ekleyip yeniden hesapla. Boşta duran GPU en pahalı token'dır.
+**Başa baş hacim** (ayda milyon token) = sabit aylık maliyet (GPU, nöbet payı) ÷ **senin** girdi çıktı oranına göre harmanlanmış, önbellek ve toplu işlem indirimleri **düşülmüş** milyon token API fiyatı. GPU sayısını gecikme sınırında en yoğun saate göre, arıza ve yayınlar için bir yedekle birlikte belirle. Tepe çoğu zaman ortalamanın 3-10 katıdır; aylık ortalamaya göre hesap, kendi sunucunu olduğundan birkaç kat ucuz gösterir. Boşta duran GPU en pahalı token'dır.
 
 ## 2. İnce ayar yapmalı mı?
 
@@ -41,11 +41,12 @@ from datasets import Dataset
 from peft import LoraConfig
 from trl import SFTConfig, SFTTrainer
 
-rows = Dataset.from_list([{"messages": [
-    {"role": "user", "content": "..."}, {"role": "assistant", "content": "..."}]}])   # your data
+rows = Dataset.from_list([{                     # your data; in this format only the completion is learned
+    "prompt": [{"role": "user", "content": "..."}],
+    "completion": [{"role": "assistant", "content": "..."}]}])
 
 trainer = SFTTrainer(
-    model=MODEL_ID,                         # a model whose licence allows this
+    model=MODEL_ID,                         # a chat model whose licence allows this
     args=SFTConfig(
         output_dir="out", num_train_epochs=2, learning_rate=1e-4,
         per_device_train_batch_size=2, gradient_accumulation_steps=8,
@@ -61,7 +62,7 @@ trainer.train()
 TRL 1.20 ile küçücük bir modelde çalıştırıldı. Argüman adlarını kendi sürümünle karşılaştır; birkaç kez değişti. Bu sürüm bfloat16'yı varsayılan açar, bu yüzden CPU'da deneme `use_cpu=True` ister. Sonra olağan hatalar:
 
 - Eğitim ile sunum arasında **yanlış chat template.** Özel token'larıyla tam bir eğitim örneği yazdır, sunucunun gönderdiğiyle karşılaştır.
-- Yalnızca yanıt öğrenilecekken kaybın kullanıcının metninde de hesaplanması (`assistant_only_loss` ve prompt-completion seçeneklerine bak).
+- Yalnızca yanıt öğrenilecekken kaybın kullanıcının metninde de hesaplanması. Düz `messages` verisi varsayılan olarak bunu yapar. Yukarıdaki gibi prompt ve completion kullan ya da çok turlu konuşmalarda `assistant_only_loss=True` ver; bu, sohbet şablonunda `{% generation %}` işaretleri ister ve TRL bunları yalnızca tanıdığı model ailelerine ekler.
 - Tur sonu token'ı öğrenilmemiş: model hiç durmaz.
 - Eğitim verisinde test vakaları ya da onların başka ifadeleri.
 - **Başka yerde gerileme.** Genel yeteneği ve güvenlik davranışını önce ve sonra test et; ince ayar ret davranışını zayıflatabilir.

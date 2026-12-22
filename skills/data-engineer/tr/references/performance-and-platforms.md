@@ -15,7 +15,7 @@ Sorgu ya da iş yavaş veya pahalıyken ya da teknoloji seçerken oku.
 | Tahminler çok sapmış | İstatistikleri yenile, sorguyu böl |
 | Büyük sıralama ya da diske taşma | Daha az sütun, daha erken daha az satır; bellek en son |
 | Aynı ağır parça defalarca hesaplanıyor | Tabloya yaz |
-| `where date(created_at) = '2026-01-05'` | `where created_at >= '2026-01-05' and created_at < '2026-01-06'` |
+| `where date(created_at) = '2026-01-05'` | `where created_at >= timestamptz '2026-01-05 00:00+00' and created_at < timestamptz '2026-01-06 00:00+00'` (PostgreSQL; dilimi kendi lehçendeki sabitin içine yaz, yoksa oturumun saat dilimi günü kaydırır) |
 
 **Satır tabanlı (PostgreSQL, MySQL):** filtreye uyan indeksler ve sıra: önce eşitlik sütunları, sonda aralık. Her indeks yazmayı yavaşlatır. **Sütun tabanlı (ambarlar):** en çok filtrelenen sütuna göre bölümleme ve kümeleme, az sütun.
 
@@ -45,7 +45,7 @@ Yerleşik fonksiyonları tercih et; satır bazlı Python fonksiyonu yavaş, vekt
 
 | Durum | Makul seçim |
 |---|---|
-| Küçük şirket, tek uygulama veritabanı | PostgreSQL replikası, dbt ya da düz SQL, zamanlayıcı, BI aracı |
+| Küçük şirket, tek uygulama veritabanı | Okuma replikasından doldurulan ayrı ve yazılabilir bir PostgreSQL (ya da DuckDB), dbt ya da düz SQL, zamanlayıcı, BI aracı. Replikanın kendisi salt okunurdur: dbt orada tablo kuramaz |
 | Tek makinede dosya ve analiz | Parquet ile DuckDB ya da Polars |
 | Birkaç kaynak, birkaç analist | Yönetilen bulut ambarı ve yönetilen veri alma |
 | Çok büyük, birkaç motor, aynı veride ML ve BI | Açık tablo biçimiyle nesne depolama |

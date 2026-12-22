@@ -48,11 +48,11 @@ Prompt yazarken, bağlama ne gireceğine karar verirken ya da RAG kurup onarırk
 ## 4. Aramayı kurmak
 
 1. **Ayrıştır.** En çirkin on dosyadan çıkan metne bak. Tablolar, sütunlar, taramalar, üst ve alt bilgiler burada bozulur ve sonrasında hiçbir şey onarmaz.
-2. Yapıya göre (başlık, madde, fonksiyon) **parçala.** Başlık yolu eklenmiş 300-800 token civarıyla başla. Tabloyu başlığıyla bütün tut.
+2. Yapıya göre (başlık, madde, fonksiyon) **parçala.** Başlık yolu eklenmiş 300-800 token civarıyla başla. Tabloyu başlığıyla bütün tut. Embedding modelinin ve yeniden sıralayıcının girdi sınırına bak: çoğu 512 token'da sessizce keser, sıralayıcı soruyla parçayı birlikte sayar, İngilizce dışındaki diller kelime başına daha çok token tutar. Daha uzun tabloyu satırlardan böl, başlık satırını tekrarla.
 3. **Parçaya bağlamını ver.** "İkinci yıl %15'e çıkar" tek başına işe yaramaz. Belge başlığını, bölümü, tarihi ya da parçayı yerine oturtan üretilmiş bir cümleyi başa ekle. Anthropic 2024'te bağlamsal embedding ile bağlamsal BM25'in birlikte ilk 20'deki arama hatalarını kendi veri setlerinde %49, yeniden sıralamayla %67 azalttığını bildirdi. Sende farklı bir sayı çıkar.
 4. **İki yoldan ara:** anahtar kelime (BM25) kodları, adları ve birebir terimleri yakalar; embedding farklı ifadeyi yakalar. Reciprocal rank fusion ile birleştir.
 5. İlk 50-150 sonucu cross-encoder ile **yeniden sırala**, ilk 5-20'yi tut.
-6. **Üst veriye göre** (ürün, sürüm, dil, tarih) ve **izne göre** arama sorgusunun içinde filtrele.
+6. **Üst veriye göre** (ürün, sürüm, dil, tarih) ve **izne göre**, hem anahtar kelime hem vektör sorgusunun içinde filtrele. Dar bir filtreyi dene: birçok vektör indeksi önce en yakın adayları seçip sonra filtreler, bu yüzden küçük müşteri az sonuç alır ya da hiç almaz. Filtreli ya da yinelemeli arama kullan veya müşteriye göre böl.
 7. **Soruyu işle:** devam sorularını tek başına anlaşılır hale getir; çok parçalı soruyu böl; belgelerin dilinde ara.
 8. **Kaynak göstererek üret,** sonra gösterilen kimliklerin bağlamda, alıntılanan metnin kaynakta olduğunu kodla doğrula.
 
@@ -63,7 +63,7 @@ def reciprocal_rank_fusion(rankings: list[list[str]], k: int = 60) -> list[str]:
     """Merge ranked lists of ids (best first). Uses ranks, so score scales do not matter."""
     score = defaultdict(float)
     for ranking in rankings:
-        for rank, doc_id in enumerate(ranking, start=1):
+        for rank, doc_id in enumerate(dict.fromkeys(ranking), start=1):   # an id counts once per list
             score[doc_id] += 1.0 / (k + rank)
     return sorted(score, key=score.get, reverse=True)
 ```
@@ -87,7 +87,7 @@ Yanıtlayan bölümleriyle 50-100 soru hazırla. Soruları kullanıcı gibi yaz:
 
 ## 6. Doğru kalmasını sağlamak
 
-- Değişince yeniden indeksle, silineni **sil.** İndekste kalan yürürlükten kalkmış politika klasik bir olaydır.
+- İçerik **ya da izin** değişince yeniden indeksle, silineni **sil.** İndekste kalan yürürlükten kalkmış politika ve geri alınmış erişim hakkı klasik olaylardır. Hassas belgelerde, model görmeden önce bulunan kimlikler için kullanıcının güncel hakkını yeniden kontrol et.
 - Her parçayla kaynak, sürüm ve tarihi sakla. Geçerli en yeni sürümü tercih et; çelişki varsa yanıt bunu söylesin.
 - Embedding modelini değiştirmek her şeyi yeniden hesaplamak demektir. İndeksle birlikte modeli ve sürümünü kaydet.
 - Soruyu, getirilen kimlikleri ve yanıtı kaydet; böylece her şikayet yeniden oynatılabilir.

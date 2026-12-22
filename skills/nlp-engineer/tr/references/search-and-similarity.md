@@ -7,7 +7,7 @@ Arama kurarken, metinleri eşleştirirken ya da tekrarları ayıklarken veya tem
 1. **Sorgulara bak.** En sık 100, rastgele nadir 100 ve sonuçsuz kalanların hepsi.
 2. Dile uygun çözümleyici, alan ağırlıkları (başlık gövdeden önemli), gerçek sorgulardan eş anlamlılar ve yazım hoşgörüsüyle **anahtar kelime araması (BM25).** Temel çizgi budur; birçok proje burada durabilir.
 3. Farklı ifade ve diller arası için **embedding.**
-4. **Karma:** ikisini sıraya göre birleştir.
+4. **Karma:** ikisini sıraya göre, reciprocal rank fusion ile birleştir: skor = Σ ağırlık ÷ (60 + sıra). Ağırlıkları etiketli sorgularda ayarla, yoksa gürültülü embedding listesi birebir tutan parça numarasını aşağı iter.
 5. İlk 50-150 sonucu cross-encoder ile **yeniden sırala.**
 6. **İş sinyalleri:** stok, tazelik, popülerlik. Bunları açıkça ayarla.
 
@@ -19,12 +19,14 @@ Embedding tek başına parça numaralarında, adlarda, yeni kelimelerde ve olums
 - En fazla uzunluğa (aşan metin sessizce yok sayılır), gereken öneklere, boyuta, lisansa ve hıza bak.
 - Vektörleri normalize et; o zaman iç çarpım kosinüs benzerliğine eşit olur.
 - **0,8 kosinüsün sabit bir anlamı yoktur.** Her modelin kendi ölçeği vardır. Eşiği etiketli çiftlerden belirle.
+- **Uzun belgeler:** başlıklara göre sığan parçalara böl, parçaları ara, yeniden sıralamadan ve ölçmeden önce belge başına en iyi parçayı tut.
+- **Filtreler** (müşteri, dil, stokta) vektör aramasının içinde olmalı. Hazır ilk k sonucu filtrelemek, filtre darsa az sonuç verir ya da hiç vermez. Recall'ı gerçek filtreler açıkken ölç.
 - Birkaç yüz bin vektörde kesin arama yeterince hızlıdır. Yaklaşık indeksler bazı sonuçları kaçırır: recall'ı kesin sonuca karşı ölç.
 - İki modelin ya da sürümün vektörlerini aynı indekste karıştırma.
 
 ## 3. Aramayı ölçmek
 
-Sık, nadir ve zor 50-200 sorgu için sorgu, belge ve ilgi derecesi (0-3) topla. Karşılaştırdığın **bütün** sistemlerin ilk sonuçlarını havuzlayıp değerlendir; değerlendirilmemiş belge ilgisiz değil bilinmeyendir.
+Sık, nadir ve zor 50-200 sorgu için sorgu, belge ve ilgi derecesi (0-3) topla. Karşılaştırdığın **bütün** sistemlerin ilk sonuçlarını havuzlayıp değerlendir; değerlendirilmemiş belge ilgisiz değil bilinmeyendir. Aşağıdaki fonksiyon onu 0 sayar ve payını bildirir: yeni sistemde çoksa, karşılaştırmadan önce onları değerlendir.
 
 | Metrik | Yanıtladığı soru |
 |---|---|
@@ -36,10 +38,15 @@ Sık, nadir ve zor 50-200 sorgu için sorgu, belge ve ilgi derecesi (0-3) topla.
 ```python
 import numpy as np
 
-def ndcg_at_k(ranked_ids, relevance: dict, k=10) -> float:
+def ndcg_at_k(ranked_ids, relevance: dict, k=10) -> tuple[float, float]:
+    """(NDCG, share of the top k that nobody judged). Average queries with np.nanmean."""
+    top = list(ranked_ids[:k])
+    if len(set(top)) < len(top):
+        raise ValueError("the same document twice: merge its chunks first")
     gain = lambda rels: sum((2**r - 1) / np.log2(i + 2) for i, r in enumerate(rels))
     ideal = gain(sorted(relevance.values(), reverse=True)[:k])
-    return gain([relevance.get(d, 0) for d in ranked_ids[:k]]) / ideal if ideal else float("nan")
+    score = gain([relevance.get(d, 0) for d in top]) / ideal if ideal else float("nan")
+    return score, sum(d not in relevance for d in top) / max(1, len(top))
 ```
 
 Tıklamalar konuma göre yanlıdır. Fikir için ve canlı testte kullan, etiket olarak dikkatle.

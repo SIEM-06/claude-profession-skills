@@ -54,7 +54,7 @@ Skill bir yöntem öğretir, eserleri kopyalamaz. Rakamlar ve sürüme bağlı a
 
 ## Durum
 
-Sürüm 0.1, Aralık 2026. Sıra birleştirme ve ajan döngüsü örnekleri çalıştırıldı; ince ayar örneği TRL 1.20 ile küçücük bir modelde çalıştırıldı. Metin, yapay zeka eleştirmenleri (Claude Opus 5.6 ve Claude Fable 5.2) tarafından iki turda eleştirilip düzeltildi. Resmî bir test setiyle sınanmadı ve uzmanlarca incelenmedi. Bu işi yapan kişilerden gelecek düzeltmeler memnuniyetle karşılanır.
+Sürüm 0.1, Aralık 2026. Sıra birleştirme ve ajan döngüsü örnekleri çalıştırıldı; ince ayar örneği TRL 1.20 ile küçücük bir modelde çalıştırıldı. Metin, yapay zeka eleştirmenleri (Claude Opus 5.6, Claude Fable 5.2 ve Gemini Neon 4) tarafından üç turda eleştirilip düzeltildi. Resmî bir test setiyle sınanmadı ve uzmanlarca incelenmedi. Bu işi yapan kişilerden gelecek düzeltmeler memnuniyetle karşılanır.
 
 ## Lisans
 

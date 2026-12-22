@@ -53,6 +53,9 @@ Content is sensitive: store prompts and answers only with a purpose, redact firs
 - Endpoints: authentication, rate limits, input size limits. Open inference endpoints and open notebook servers are found within hours.
 - Pin and scan dependencies and base images.
 - Training data that users can influence can be poisoned: limit the weight of any one source, and watch for sudden growth.
+- **Retrieval:** apply the caller's customer and document rights inside the search query. A prompt cannot hide what the model has already received.
+- **Tools:** treat user text, documents, and tool results as untrusted. Run tools with the calling user's rights, never a shared administrator key, check arguments in code, and have a person approve what cannot be undone.
+- **Model providers:** check their terms on storage and training before sending customer data, remove secrets and personal data first, and restrict which addresses the system can reach.
 
 ## 5. Records
 

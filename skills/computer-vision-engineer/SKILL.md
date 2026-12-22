@@ -26,7 +26,7 @@ Ask for **10 real images, including bad ones**. They tell more than any descript
 
 ### 2. Improve the image first
 
-If a person cannot see it in the image at that resolution, a model cannot either. Rule of thumb: about 10 pixels across the smallest feature to detect it dependably, more to classify it. If not reached: lens, distance, resolution, light, or cutting the image into tiles. Read `references/images-and-data.md`.
+If a person cannot see it in the image at that resolution, a model cannot either. Calculate twice, in the camera image and **at the input size of the network**. Starting values, to be confirmed on real pictures: 3 to 4 camera pixels across a thin, high-contrast line such as a scratch, about 10 to measure its width; for a general object detector 16 to 32 pixels on the smaller side at network input, more to classify. Too few in the camera image: lens, distance, sensor, light; tiles cannot bring back what was never captured. Enough there but lost in resizing: larger input or tiles. Read `references/images-and-data.md`.
 
 ### 3. Choose the simplest task that answers the question
 

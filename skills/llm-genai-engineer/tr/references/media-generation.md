@@ -44,7 +44,7 @@ Onaylanmış bir kareden yola çık (görselden videoya), kısa planlar kullan; 
 - Otomatik: boyut, süre, siyah kare, ses kırpılması, okunur yazı (OCR), referansa benzerlik, güvenlik filtresi.
 - Gözle: sabit kontrol listesi ve sürümler arasında kör karşılaştırma.
 - Toplu skorlar (FID, CLIP skoru) modelleri topluca karşılaştırır; **bu** görselin kullanılabilir olduğunu söylemez.
-- Asıl iş metriği: **kabul oranı** ve kabul edilen içerik başına maliyet = üretim maliyeti ÷ kabul oranı + inceleme süresi.
+- Asıl iş metriği: **kabul oranı** ve kabul edilen içerik başına maliyet = (üretim maliyeti + bir denemeyi inceleme maliyeti) ÷ kabul oranı + son işleme. Reddedilenler de incelenir; %10-30 kabul oranında inceleme çoğu zaman büyük kalemdir.
 
 ## 6. Haklar ve dürüstlük
 

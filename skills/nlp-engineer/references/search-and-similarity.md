@@ -7,7 +7,7 @@ Read this when building search, matching or deduplicating texts, or finding them
 1. **Look at the queries.** The 100 most frequent, 100 random rare ones, and all without results.
 2. **Keyword search (BM25)** with an analyser for the language, field weights (title over body), synonyms from real queries, and typo tolerance. This is the baseline; many projects can stop here.
 3. **Embeddings** for paraphrase and across languages.
-4. **Hybrid:** merge both by rank.
+4. **Hybrid:** merge both by rank with reciprocal rank fusion: score = Σ weight ÷ (60 + rank). Tune the weights on labelled queries, or a noisy embedding list pushes an exact part number down.
 5. **Rerank** the top 50 to 150 with a cross-encoder.
 6. **Business signals:** availability, freshness, popularity. Tune these openly.
 
@@ -19,12 +19,14 @@ Embeddings alone are weak on part numbers, names, new words, and negation. Keywo
 - Check maximum length (text beyond it is ignored, silently), required prefixes, dimension, licence, speed.
 - Normalise vectors, then the dot product equals cosine similarity.
 - **A cosine of 0.8 has no fixed meaning.** Each model has its own scale. Set thresholds from labelled pairs.
+- **Long documents:** cut them along headings into pieces that fit, search the pieces, then keep the best piece per document before reranking and measuring.
+- **Filters** (customer, language, in stock) belong inside the vector search. Filtering the finished top k returns few results or none when the filter is narrow. Measure recall with the real filters on.
 - Exact search is fast enough for some hundred thousand vectors. Approximate indexes lose some hits: measure recall against the exact result.
 - Never mix vectors of two models or versions in one index.
 
 ## 3. Measuring search
 
-Collect query, document, and relevance (0 to 3) for 50 to 200 queries across frequent, rare, and hard ones. Judge the pooled top results of **all** systems you compare; an unjudged document is unknown, not irrelevant.
+Collect query, document, and relevance (0 to 3) for 50 to 200 queries across frequent, rare, and hard ones. Judge the pooled top results of **all** systems you compare; an unjudged document is unknown, not irrelevant. The function below counts it as 0 and reports the share: if a new system has many, judge them before comparing.
 
 | Metric | Answers |
 |---|---|
@@ -36,10 +38,15 @@ Collect query, document, and relevance (0 to 3) for 50 to 200 queries across fre
 ```python
 import numpy as np
 
-def ndcg_at_k(ranked_ids, relevance: dict, k=10) -> float:
+def ndcg_at_k(ranked_ids, relevance: dict, k=10) -> tuple[float, float]:
+    """(NDCG, share of the top k that nobody judged). Average queries with np.nanmean."""
+    top = list(ranked_ids[:k])
+    if len(set(top)) < len(top):
+        raise ValueError("the same document twice: merge its chunks first")
     gain = lambda rels: sum((2**r - 1) / np.log2(i + 2) for i, r in enumerate(rels))
     ideal = gain(sorted(relevance.values(), reverse=True)[:k])
-    return gain([relevance.get(d, 0) for d in ranked_ids[:k]]) / ideal if ideal else float("nan")
+    score = gain([relevance.get(d, 0) for d in top]) / ideal if ideal else float("nan")
+    return score, sum(d not in relevance for d in top) / max(1, len(top))
 ```
 
 Clicks are biased by position. Use them for ideas and for online tests, and with care as labels.

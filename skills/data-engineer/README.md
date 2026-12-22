@@ -61,7 +61,7 @@ Further reading on the same ground, not opened while writing:
 
 ## Status
 
-Version 0.1, December 2026. The SQL was run on DuckDB, the dbt models with dbt 1.12 on DuckDB, and the Airflow example was parsed with Airflow 3.4. Other databases and warehouses were not tried. The text was criticised and corrected in two rounds by AI reviewers (Claude Opus 5.6 and Claude Fable 5.2). It has not been tested against a formal evaluation set and has not been reviewed by practitioners. Corrections from people who do this job are welcome.
+Version 0.1, December 2026. The SQL was run on DuckDB, the dbt models with dbt 1.12 on DuckDB, and the Airflow example was parsed with Airflow 3.4. Other databases and warehouses were not tried. The text was criticised and corrected in three rounds by AI reviewers (Claude Opus 5.6, Claude Fable 5.2, and Gemini Neon 4). It has not been tested against a formal evaluation set and has not been reviewed by practitioners. Corrections from people who do this job are welcome.
 
 ## License
 

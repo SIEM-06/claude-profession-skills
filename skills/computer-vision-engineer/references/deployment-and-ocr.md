@@ -16,10 +16,10 @@ import threading, time
 import cv2
 
 class LatestFrame:
-    """Keeps only the newest frame of a stream and reconnects when it breaks."""
+    """Newest frame of a stream, each frame handed out once. Reconnects when it breaks. One consumer."""
     def __init__(self, url: str, retry_s: float = 2.0):
         self.url, self.retry_s = url, retry_s
-        self._lock, self._frame, self._t = threading.Lock(), None, 0.0
+        self._cond, self._item = threading.Condition(), None      # item: (frame, time) not yet read
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, daemon=True); self._thread.start()
 
@@ -31,20 +31,28 @@ class LatestFrame:
                 ok, frame = cap.read()
                 if not ok:
                     break
-                with self._lock:
-                    self._frame, self._t = frame, time.monotonic()
+                with self._cond:
+                    self._item = (frame, time.monotonic())
+                    self._cond.notify()
             cap.release()
+            with self._cond:
+                self._item = None                                # a dead camera's last picture is not live
             self._stop.wait(self.retry_s)
 
-    def read(self, max_age_s: float = 1.0):
-        """Newest frame (BGR), or None if there is none or it is too old: treat None as a fault."""
-        with self._lock:
-            fresh = self._frame is not None and time.monotonic() - self._t <= max_age_s
-            return self._frame.copy() if fresh else None
+    def read(self, timeout_s: float = 1.0, max_age_s: float = 1.0):
+        """Waits for a frame not seen yet: (BGR frame, arrival time), or None: treat None as a fault."""
+        fresh = lambda: self._item is not None and time.monotonic() - self._item[1] <= max_age_s
+        with self._cond:
+            if not self._cond.wait_for(fresh, timeout=timeout_s):
+                return None
+            item, self._item = self._item, None
+            return item
 
     def close(self):
         self._stop.set(); self._thread.join(timeout=5)
 ```
+
+Handing out a frame twice would fake a frozen camera, turn one false alarm into k hits, and give the tracker objects that stand still. Use the arrival times for speed and delay; the camera's own delay comes on top.
 
 OpenCV delivers **BGR**; most networks expect RGB. Forgetting it is a frequent cause of "worse after deployment". For RTSP, transport over TCP avoids smeared pictures at the price of some delay.
 
@@ -62,7 +70,7 @@ Often good: detection on the device, only events or cuts are sent.
 
 ## 3. The camera is part of the system
 
-Watch: no image, frozen image (consecutive frames identical), too dark or bright, blurred (variance of the Laplacian against this camera's normal value), shifted (compare with a reference picture), covered, dirty. Each has an alarm and a defined behaviour. A system that sees nothing must not report "no defect".
+Watch: no image, frozen image (almost no difference between new frames for several seconds, with the on-screen clock masked out: it can keep running over a frozen picture), too dark or bright, blurred (variance of the Laplacian on a fixed, high-contrast part of the scene, compared with the normal value for day or for night: an empty scene lowers it, night noise raises it), shifted (align edges or features with a reference picture), covered, dirty. Each has an alarm and a defined behaviour. A system that sees nothing must not report "no defect".
 
 Also watch: detections per hour against the same time last week, share of low confidence, processing time, temperature. Store a random sample and doubtful cases, within data protection rules, for later training.
 
@@ -74,7 +82,7 @@ Show the picture with the box and the reason. Make "wrong" one click; this is yo
 
 ## 5. OCR and documents
 
-1. **Decide the type:** digital PDF (take the text directly, no OCR), clean scan, phone photo, text in a scene, handwriting.
+1. **Decide the type, page by page:** digital PDF, scan with a hidden text layer from the scanner, clean scan, phone photo, text in a scene, handwriting; one PDF can mix them. Take text directly only from pages with real digital text: no picture covering the page, no garbled characters (broken font tables), nothing important inside images or stamps. Even then rebuild reading order and tables from the coordinates.
 2. **Prepare:** rotate, straighten, correct perspective, about 300 dpi or characters at least 20 to 30 pixels high, contrast. Strong black-and-white conversion helps old engines and harms modern ones.
 3. **Choose:** classic engine for clean print; neural OCR for photos and many scripts; document or multimodal model for tables, forms, and relations. Test on 50 of your own documents, in your language.
 4. **Extract:** key words with position, or a layout or multimodal model with a schema.

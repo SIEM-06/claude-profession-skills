@@ -57,7 +57,8 @@ Konuma göre atama yalnızca tablo önce aynı anahtarlarla sıralandığı içi
 
 - `groupby` anahtarı boş olan satırları atar, atama da uzunluk hatası verir. Önce boş anahtarları hallet.
 - Boş pencere 0 değil NaN verir. Yalnızca geçmişin eksiksiz olduğunu bildiğin yerde 0 yaz; yoksa "bilinmiyor", "harcama yok"a dönüşür.
-- Örnek olay zamanını kullanır. Olaylar sana geç ulaşıyorsa erişim zamanına göre sırala ve kaydır. Her olayda değil sabit takvimde (her pazartesi) tahmin yapıyorsan toplamı olay başına hesapla, yukarıdaki as-of join ile çek.
+- Sabit takvimde (her pazartesi) tahmin yapıyorsan bu olay başına değeri as-of join ile çekme: son olayı dışarıda bırakır ve o olayın tarihinde donar, yani 45 gündür sessiz müşteri eski 30 günlük toplamını taşır. Tahmin anlarını tabloya tutarı 0 olan satırlar olarak ekle, birleşik tabloda kaydır ve o satırları al.
+- Örnek olay zamanını kullanır. Olaylar sana geç ulaşıyorsa erişim ve yakınlık iki ayrı koşuldur: `available_at` değeri tahminden önce olan **ve** `event_time` değeri pencereye düşen olayları aralık join'i ile say. Erişim zamanına göre kaydırmak, geciken bir yığını sahte bir hareketlilik gibi gösterir.
 
 ## 3. Kategorileri kodlamak
 
@@ -67,7 +68,7 @@ Konuma göre atama yalnızca tablo önce aynı anahtarlarla sıralandığı içi
 | Orta | Yerleşik destek ya da hedef kodlama | Hedef kodlama |
 | Çok (kimlik, posta kodu) | Hedef kodlama, sıklık, hiyerarşi | Hedef kodlama, hashing |
 
-- Hedef kodlama çapraz katlarla öğrenilmeli, yoksa etiketi sızdırır. scikit-learn `TargetEncoder` bunu `fit_transform` içinde yapar; `Pipeline` eğitimde zaten bunu çağırır. Eğitim verisinde `fit(X, y).transform(X)` çağırmak çapraz katlama **yapmaz**.
+- Hedef kodlama çapraz katlarla öğrenilmeli, yoksa etiketi sızdırır. scikit-learn `TargetEncoder` bunu `fit_transform` içinde yapar; `Pipeline` eğitimde zaten bunu çağırır. Eğitim verisinde `fit(X, y).transform(X)` çağırmak çapraz katlama **yapmaz**. Varsayılan katlar zamandan ve gruptan habersizdir: zamana bağlı veride istatistiği yalnızca geçmişteki, sonucu artık bilinen etiketlerden hesapla; gruplu veride katları gruba göre kur.
 - Görülmemiş kategorinin neye dönüşeceğine karar ver. İlk hafta başına gelecek.
 - Ham kimlik özelliği varlıkları ezberler. Aynı varlıklar geri geliyorsa olur, yenilerde işe yaramaz.
 

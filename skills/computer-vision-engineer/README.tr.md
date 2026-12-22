@@ -52,7 +52,7 @@ Skill bir yöntem öğretir, eserleri kopyalamaz. Rakamlar ve sürüme bağlı a
 
 ## Durum
 
-Sürüm 0.1, Aralık 2026. Python örnekleri torchvision ve OpenCV 5.1 ile, sentetik görüntüler ve yerel bir video dosyasıyla çalıştırıldı. Canlı kamera ya da uç cihaz denenmedi. Metin, yapay zeka eleştirmenleri (Claude Opus 5.6 ve Claude Fable 5.2) tarafından iki turda eleştirilip düzeltildi. Resmî bir test setiyle sınanmadı ve uzmanlarca incelenmedi. Bu işi yapan kişilerden gelecek düzeltmeler memnuniyetle karşılanır.
+Sürüm 0.1, Aralık 2026. Python örnekleri torchvision ve OpenCV 5.1 ile, sentetik görüntüler ve yerel bir video dosyasıyla çalıştırıldı. Canlı kamera ya da uç cihaz denenmedi. Metin, yapay zeka eleştirmenleri (Claude Opus 5.6, Claude Fable 5.2 ve Gemini Neon 4) tarafından üç turda eleştirilip düzeltildi. Resmî bir test setiyle sınanmadı ve uzmanlarca incelenmedi. Bu işi yapan kişilerden gelecek düzeltmeler memnuniyetle karşılanır.
 
 ## Lisans
 

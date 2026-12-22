@@ -14,7 +14,7 @@ float32 ağırlık ve AdamW ile parametre başına **eğitim belleği:** 4 bayt 
 
 Yani 7 milyar parametreli model tek bir 24 GB kartta tam eğitilmez. Çoğunu dondur (LoRA), donmuş kısmı kuantize et ya da birkaç karta böl.
 
-Aktivasyonlar batch × uzunluk veya çözünürlük × derinlikle büyür. Tahmin etme: iki batch boyutunda birer adım çalıştır, `torch.cuda.max_memory_allocated()` oku, doğruyu uzat.
+Aktivasyonlar batch × uzunluk veya piksel sayısı × derinlikle büyür; görüntünün kenarı iki katına çıkınca dört katına çıkar. Tahmin etme: iki batch boyutunun her birinde tam bir adım çalıştır, `torch.cuda.reset_peak_memory_stats()` çağır, ikinci adımı çalıştır ve `torch.cuda.max_memory_allocated()` oku. İkinci adım önemlidir, çünkü AdamW durumunu ancak ilk adımın sonunda oluşturur. Doğruyu uzat, parçalanma için %10-15 pay bırak.
 
 **Süre:** ısınmadan sonra 200 adımda saniyedeki adımı ölç. Saat = adım ÷ hız ÷ 3600. Maliyet = saat × GPU × fiyat. Güncel fiyata bak, hesabı göster.
 
@@ -38,11 +38,12 @@ from torch.profiler import ProfilerActivity, profile, schedule
 
 acts = [ProfilerActivity.CPU] + ([ProfilerActivity.CUDA] if torch.cuda.is_available() else [])
 with profile(activities=acts, schedule=schedule(wait=5, warmup=3, active=5, repeat=1)) as prof:
-    for step, batch in zip(range(13), loader):
+    for step, batch in zip(range(13), loader):        # needs at least 13 batches
         train_step(batch)
         prof.step()
-sort = "self_device_time_total" if torch.cuda.is_available() else "self_cpu_time_total"
-print(prof.key_averages().table(sort_by=sort, row_limit=15))
+print(prof.key_averages().table(sort_by="self_cpu_time_total", row_limit=15))   # data loading, waiting
+if torch.cuda.is_available():
+    print(prof.key_averages().table(sort_by="self_device_time_total", row_limit=15))
 ```
 
 Daha hızlı ilk test: **önbelleğe alınmış tek batch üzerinde döngüde eğit.** Normalden çok hızlıysa sınır veri hattıdır ve hiçbir GPU değişikliği işe yaramaz.
@@ -69,16 +70,16 @@ Aksi için neden yoksa kütüphane kullan (Accelerate, Lightning, TorchTitan ve 
 
 **DDP kontrol listesi**
 
-- `torchrun` ile başlat; GPU başına bir süreç.
+- `torchrun` ile başlat; GPU başına bir süreç. Önce her birini kendi kartına bağla: `torch.cuda.set_device(int(os.environ["LOCAL_RANK"]))`, DDP'ye de `device_ids=[local_rank]` ver. Yoksa bütün süreçler GPU 0'a yığılır.
 - `DistributedSampler` kullan ve her epoch'ta `sampler.set_epoch(epoch)` çağır, yoksa sıra hep aynı olur.
 - Etkin batch = GPU başına batch × GPU × biriktirme. Öğrenme oranını yeniden gözden geçir.
-- Metrikler: pay ve sayıları süreçler arasında `all_reduce` ile topla, sonra böl. Sampler tekrar eden örnekle doldurabilir; kesin değerlendirme dikkat ya da tek süreç ister.
-- Yalnızca rank 0'dan kaydet, her rank'te `map_location` ile yükle.
+- Metrikler: pay ve sayıları süreçler arasında `all_reduce` ile topla, sonra böl. `DistributedSampler` tekrar eden örnekle doldurur; kesin sayı için her rank'e `Subset(data, range(rank, len(data), world_size))` ver ve sarmalanmamış `model.module` ile çalıştır. Yalnızca rank 0'da değerlendirmek diğerlerini bekletir, uzun bekleyiş zaman aşımıyla biter.
+- `model.module.state_dict()` değerini yalnızca rank 0'dan kaydet; diğerleri okumadan önce barrier koy, `map_location="cpu"` ya da rank'in kendi GPU'su ile yükle.
 - Güncelleme yapmayan biriktirme adımlarında `no_sync()` kullan.
 - Takılma çoğu zaman rank'lerin farklı yola girmesidir: biri çöktü, birinin batch'i az kaldı ya da biri ortak çağrıyı atladı. **Bütün** rank'lerin kayıtlarına bak.
 - GPU başına batch küçükse BatchNorm'u SyncBatchNorm'a çevir.
 
-**FSDP2 işlem sırası** (güncel eğitimle doğrula): modeli kur; `fully_shard`'ı her büyük bloğa, sonra köke uygula; optimizer'ı bölünmüş parametreleri tutsun diye **ondan sonra** oluştur. Hassasiyeti her şeyi autocast'e sararak değil kendi mixed precision politikasıyla belirle. `clip_grad_norm_` bölünmüş parametrelerde çalışır. Dağıtık checkpoint API'siyle kaydet, uzun çalıştırmadan önce yüklemeyi dene.
+**FSDP2 işlem sırası** (güncel eğitimle doğrula): modeli kur, süreç başına tam kopya sığmıyorsa `meta` aygıtında kur; `fully_shard`'ı her büyük bloğa, sonra köke uygula; `meta` üzerinde kurduysan `to_empty(device="cuda")` çağırıp ağırlıkları yükle ya da başlat; optimizer'ı bölünmüş parametreleri tutsun diye **ondan sonra** oluştur. Hassasiyeti her şeyi autocast'e sararak değil kendi mixed precision politikasıyla belirle. `clip_grad_norm_` bölünmüş parametrelerde çalışır. Dağıtık checkpoint API'siyle kaydet, uzun çalıştırmadan önce yüklemeyi dene.
 
 ## 6. Dürüst ölçekleme
 

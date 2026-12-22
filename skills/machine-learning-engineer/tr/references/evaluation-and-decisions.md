@@ -23,18 +23,19 @@ Biri puanı parayla çarpıyorsa 0,2 gerçekten %20 demek olmalı.
 
 - Tahmin edilen ile gözlenen oranı, sayılarıyla birlikte dilimler halinde çiz. Kalibrasyonu ve ayırmayı birlikte ödüllendiren log loss veya Brier skorunu raporla.
 - Yeniden örnekleme ve sınıf ağırlığı olasılıkları sistematik kaydırır. Random forest ortaya doğru sıkıştırır, fazla uzun eğitilen boosting aşırı emin olur. Log loss ile eğitilip zamanında durdurulan modeller çoğu zaman makuldür, ama her modelde eğriye bak.
-- Kalibratörü modelin görmediği veride öğret. Sigmoid az veriyle yetinir; isotonic daha esnektir ve pozitifler azken ezberler (kabaca bin kalibrasyon satırının altında).
+- Kalibratörü modelin görmediği veride öğret. Sigmoid az veriyle yetinir; isotonic daha esnektir ve az görülen sınıf küçükse ezberler. Kabaca bin kalibrasyon satırının ya da birkaç yüz pozitifin altında sigmoid kullan. `CalibratedClassifierCV` varsayılan olarak rastgele böler; zamana bağlı veride daha ileri tarihli, ayrılmış bir dönemde `CalibratedClassifierCV(FrozenEstimator(model))` ile kalibre et.
 - Yayından sonra yeniden kontrol et. Temel oran değişince ilk bozulan kalibrasyondur.
 
 ## 3. Eşiği maliyetten bul
 
-Olasılıklar kalibre, maliyetler sabit ve doğru kararlar bedelsizse:
+Olasılıklar kalibreyse önce şunu sor: doğru yerde alınan aksiyonun bedeli ne?
 
 ```text
-aksiyon al:  p  >=  maliyet_YP / (maliyet_YP + maliyet_YN)
+aksiyon her seferinde c tutuyor, L kaybını önlüyor:   aksiyon al:  p  >=  c / L
+yalnızca yanlış kararların bedeli var:                aksiyon al:  p  >=  maliyet_YP / (maliyet_YP + maliyet_YN)
 ```
 
-Örnek: sağlam işlemi incelemek 5, dolandırıcılığı kaçırmak 200 tutuyor. Eşik = 5 / 205 = 0,024; 0,5 değil. Maliyet vakaya göre değişiyorsa (söz konusu tutar) vaka bazında karar ver: `p × kurtarılan_tutar > aksiyon_maliyeti` ise aksiyon al.
+Olağan durum ilk satırdır: inceleme, arama ya da indirim doğru pozitifte de para tutar. Örnek: her inceleme 5, kaçırılan dolandırıcılık 200 tutuyor. Eşik = 5 / 200 = 0,025; 0,5 değil. 100 kazandıran 50'lik bir indirimde ilk satır 0,50, ikincisi yanlış olarak 0,33 verir. Aksiyon her zaman işe yaramıyorsa L, kayıp ile başarı oranının çarpımıdır. Maliyet vakaya göre değişiyorsa (söz konusu tutar) vaka bazında karar ver: `p × kurtarılan_tutar > aksiyon_maliyeti` ise aksiyon al.
 
 scikit-learn ile eğitim verisinde çapraz doğrulamayla ayarla:
 
@@ -43,13 +44,13 @@ import numpy as np
 from sklearn.metrics import confusion_matrix, make_scorer
 from sklearn.model_selection import TunedThresholdClassifierCV
 
-def negative_cost(y_true, y_pred, cost_fp=5, cost_fn=200):
+def negative_cost(y_true, y_pred, cost_fp=5, cost_fn=200, cost_tp=5):
     tn, fp, fn, tp = confusion_matrix(y_true, y_pred, labels=[0, 1]).ravel()
-    return -(cost_fp * fp + cost_fn * fn) / len(y_true)
+    return -(cost_fp * fp + cost_fn * fn + cost_tp * tp) / len(y_true)
 
 tuned = TunedThresholdClassifierCV(
     model, scoring=make_scorer(negative_cost), cv=5,
-    thresholds=np.linspace(0.001, 0.5, 200),
+    thresholds=np.geomspace(0.001, 0.99, 300),   # fine steps near 0, where rare events sit
 ).fit(X_train, y_train)
 print(tuned.best_threshold_)
 ```

@@ -79,7 +79,7 @@ Hangi aşamanın bozulduğunu bilmeden "prompt'u iyileştirme".
 - Üretici izin veriyorsa **model sürümünü sabitle**, değiştirmeden önce değerlendirmeyi yeniden çalıştır.
 - **Her çağrının** zaman aşımı, artan beklemeli yeniden deneme politikası, çıktı sınırı ve kullanıcının anlayacağı bir yedeği vardır.
 - **Belgeden gelen her yanıt denetlenebilir:** bölümü gösterir, kod da gösterilen bölümün var olduğunu doğrular.
-- **Maliyet hesaptır:** istek × (önbelleksiz girdi + önbelleğe yazma + önbellekten okuma + **düşünme token'ları dahil** çıktı, her biri kendi fiyatıyla), yeniden denemeler, araç turları ve hakemler dahil. Sayıları kullanım verisinden al. Fiyatın kaynağını ve tarihini yaz.
+- **Maliyet hesaptır:** istek × (önbelleksiz girdi + önbelleğe yazma + önbellekten okuma + **düşünme token'ları dahil** çıktı, her biri kendi fiyatıyla), yeniden denemeler, araç turları ve hakemler dahil. Her çağrıyı topla: konuşmada ya da araç döngüsünde girdi her turda büyür. Sayıları kullanım verisinden al ve üreticinin tanımını oku; bazıları önbellekteki token'ları girdi sayısına, düşünmeyi çıktı sayısına katar, bazıları ayrı bildirir. Belli bir bağlam uzunluğunun üstünde fiyatın artıp artmadığına bak. Fiyatın kaynağını ve tarihini yaz.
 - Kullanıcı başka türlü sanabilecekse **yapay zeka olduğunu söyle**; hukukun ya da dürüstlüğün gerektirdiği yerde sentetik içeriği etiketle.
 
 ## Teslim biçimleri

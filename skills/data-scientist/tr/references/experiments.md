@@ -36,8 +36,9 @@ n_per_group(0.05, 0.005)     # 5.0% to 5.5%: 31,231 per group
 - Yakalamak istediğin etkiyi yarıya indirmek yaklaşık **dört kat** örneklem ister.
 - Ortalamalar için: grup başına n ≈ 16 × varyans ÷ fark² (%80 güç, iki yönlü %5).
 - **Trafik sabit mi?** Tersine çevir: yakalanabilir en küçük fark ≈ 4 × √(varyans ÷ grup başına n); oranda varyans p(1 − p).
-- **Grup bazında atama** (şube, okul, bölge) ya da oturum bazında ölçüm varsa: n'yi tasarım etkisi 1 + (m − 1) × ICC ile çarp; m küme boyutu, ICC küme içi benzerlik. m = 50 ve ICC = 0,05 için 3,45 kat gerekir.
-- Süre = gereken kullanıcı ÷ günde uygun kullanıcı. Tam haftalar çalıştır; en az bir, genelde iki ya da daha çok.
+- **Grup bazında atama** (şube, okul, bölge): n'yi tasarım etkisi 1 + (m − 1) × ICC ile çarp; m küme boyutu, ICC küme içi benzerlik. m = 50 ve ICC = 0,05 için 3,45 kat gerekir. Boyutları çok farklı kümeler daha fazlasını ister: m yerine m × (1 + CV²) kullan; CV, boyutların standart sapması ÷ ortalaması. Yaklaşık 40 kümenin altında t değerleriyle ya da simülasyonla planla.
+- **Kullanıcı bazında atama, oturum ya da sipariş bazında ölçüm:** o formülü kullanma. Y ve X kullanıcının pay ve paydası, R = ort(Y) ÷ ort(X) olsun; varyans = (var(Y) + R² var(X) − 2R kov(X, Y)) ÷ ort(X)² değerini ortalamalar formülüne koy; çıkan n **kullanıcı** sayısıdır.
+- **Süre:** gereken kullanıcı = grup başına n × grup sayısı. Günlük kullanıcıya bölme, çünkü aynı insanlar geri gelir: geçmişte 1, 2, 3 ve 4 haftada kaç **farklı** uygun kullanıcıya ulaşıldığına bak. Tam haftalar çalıştır, genelde iki ya da daha çok; sonra okumadan önce metriğin kendi penceresini bekle (7 günlük dönüşüm için 7 gün).
 - **Trafik yetmiyor mu?** Daha cesur değişiklik dene, değişikliğe daha yakın metrik seç, varyansı azalt, daha büyük en küçük etkiyi kabul et ya da test etme: başka kanıtla karar ver, öncesini ve sonrasını alçakgönüllülükle ölç. Güçsüz test yapıp fal bakma. Onun "kazançları" ortalamada abartılıdır.
 
 **Varyans azaltma (CUPED):** aynı kullanıcının test öncesi davranışıyla açıklanan kısmı çıkar. Kazanç ρ korelasyonuna bağlıdır: varyans (1 − ρ²) katına iner. Yalnızca atamadan **önceki** veriyi kullan.
@@ -72,10 +73,12 @@ def diff_in_proportions(x_a, n_a, x_b, n_b, level=0.95):
 | Aralık | Yorum |
 |---|---|
 | Tamamı yararlı en küçük etkinin üstünde | Yayınla |
-| Sıfırın üstünde ama önemsiz etkileri de içeriyor | Gerçek, belki değmez: maliyeti tart |
+| Sıfırın üstünde ama önemsiz etkileri de içeriyor | Gerçek. Tahmin yararlıysa ve değişikliği tutmak ucuzsa yayınla; değilse maliyeti tart |
 | Sıfırı ve yararlı etkileri içeriyor | Belirsiz: test söyleyemeyecek kadar küçüktü |
 | Sıfırı içeriyor, yararlı etkileri dışlıyor | Yararlı etki olası değil: bırak |
 | Sıfırın altında | Zararlı: durdur |
+
+Olağan başarı ikinci satırdır. `n_per_group` **sıfırı** dışlamak için %80 şans verir; gerçek kazanç yararlı en küçük etkiye eşitse aralığın tamamı yalnızca %2,5 olasılıkla bu etkinin üstünde kalır. Karar, aralığın tamamının bir eşiğin üstünde olmasını istiyorsa testi beklenen kazanç eksi eşik için boyutlandır.
 
 ## 5. Kendini kandırmanın yaygın yolları
 

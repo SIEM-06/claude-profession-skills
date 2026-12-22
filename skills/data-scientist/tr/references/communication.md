@@ -7,7 +7,7 @@ Grafik yaparken, rapor yazarken ya da karar verenlere sunarken oku.
 Yanıt, gerekçe, kanıt, sınırlar, sonraki adım. İlk iki cümle tek başına iş görmeli, çünkü okuyanların çoğu orada durur.
 
 > **Zayıf:** "1,2 milyon oturumu karma modelle analiz ettik. Etki anlamlıydı (p = 0,02)."
-> **Daha iyi:** "Yeni ödeme sayfası tutmaya değer. Tamamlanan siparişi %5,0'dan %5,4'e çıkardı; bugünkü trafikte ayda yaklaşık 800 sipariş fazla. Gerçek kazanç muhtemelen 150 ile 1.450 arasında. İadelerde değişiklik görmedik."
+> **Daha iyi:** "Yeni ödeme sayfası tutmaya değer. Tamamlanan siparişi %5,0'dan %5,4'e çıkardı; bugünkü trafikte ayda yaklaşık 800 sipariş fazla. 150 ile 1.450 arasındaki her değer veriye uyuyor. İadeler +0,05 puan, en kötü +0,2 puan oynadı; anlaştığımız 0,5 sınırının içinde."
 
 Böyle çevirileri hesapla doğrula: ayda 200.000 ödeme × 0,4 puan = 800.
 
@@ -15,7 +15,7 @@ Böyle çevirileri hesapla doğrula: ayda 200.000 ödeme × 0,4 puan = 800.
 
 | Kanıt | Söyle | Söyleme |
 |---|---|---|
-| Güçlü deney, dar aralık | "Satışı yaklaşık %4 artırdı, muhtemelen 3 ile 5 arası" | "Kanıtlandı" |
+| Güçlü deney, dar aralık | "Satışı yaklaşık %4 artırdı; 3 ile 5 arası veriye uyuyor" | "Kanıtlandı" |
 | Sıfırı içeren geniş aralık | "Henüz söyleyemeyiz. −%2 ile +%6 arası her şey veriye uyuyor" | "Etkisi yok" |
 | Gözlemsel, kontroller geçti | "Kanıt şunu düşündürüyor; başlıca kuşku ..." | "Yol açıyor" |
 | Arayarak bulunmuş örüntü | "Denemeye değer" | "Keşfettik" |

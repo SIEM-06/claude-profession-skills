@@ -28,10 +28,16 @@ def warmup_cosine(step: int, warmup: int, total: int, floor: float = 0.01) -> fl
     progress = min(1.0, (step - warmup) / max(1, total - warmup))
     return floor + (1 - floor) * 0.5 * (1 + math.cos(math.pi * progress))
 
+def set_train_mode(model):
+    """model.train(), but BatchNorm layers whose weights are frozen stay in eval mode."""
+    model.train()
+    for m in model.modules():
+        if isinstance(m, nn.modules.batchnorm._BatchNorm) and m.affine and not m.weight.requires_grad:
+            m.eval()
+
 @torch.inference_mode()
 def evaluate(model, loader, loss_fn, device):
-    was_training = model.training
-    model.eval()
+    model.eval()                                        # the caller switches back with set_train_mode
     loss_sum = correct = n = 0
     for x, y in loader:
         x, y = x.to(device), y.to(device)
@@ -39,13 +45,12 @@ def evaluate(model, loader, loss_fn, device):
         loss_sum += loss_fn(logits, y).item() * len(y)     # weight by batch size
         correct += (logits.argmax(1) == y).sum().item()
         n += len(y)
-    model.train(was_training)
     return loss_sum / n, correct / n
 
 def train(model, train_loader, valid_loader, *, epochs, lr, device,
           weight_decay=0.05, accum=1, clip=1.0, ckpt="best.pt"):
     device = torch.device(device)                       # accepts "cpu", "cuda:0", or a torch.device
-    model.to(device).train()
+    model.to(device)
     loss_fn = nn.CrossEntropyLoss()
     opt = torch.optim.AdamW(param_groups(model, weight_decay), lr=lr)
     steps_per_epoch = math.ceil(len(train_loader) / accum)
@@ -56,13 +61,15 @@ def train(model, train_loader, valid_loader, *, epochs, lr, device,
     best = float("inf")
 
     for epoch in range(epochs):
+        set_train_mode(model)
         opt.zero_grad(set_to_none=True)
         running, seen = torch.zeros((), device=device), 0
         for i, (x, y) in enumerate(train_loader):
             x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
             with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=use_bf16):
                 loss = loss_fn(model(x), y)
-            # the last group of an epoch may hold fewer than `accum` batches
+            # the last group of an epoch may hold fewer than `accum` batches; build the loader with
+            # drop_last=True, or a tiny last batch weighs as much as a full one
             group = min(accum, len(train_loader) - (i // accum) * accum)
             (loss / group).backward()
             running += loss.detach() * len(y); seen += len(y)    # .item() on every batch would stall the GPU
@@ -81,7 +88,7 @@ def train(model, train_loader, valid_loader, *, epochs, lr, device,
     return best
 ```
 
-`evaluate` runs in full precision here; for speed, wrap its forward pass in the same autocast. If only float16 is available, add `torch.amp.GradScaler("cuda")`: `scaler.scale(loss).backward()`, then `scaler.unscale_(opt)` **before** clipping, then `scaler.step(opt)` and `scaler.update()`. With a scaler, an occasional non-finite gradient is normal and skipped, so remove the hard error.
+`evaluate` runs in full precision here; for speed, wrap its forward pass in the same autocast. If only float16 is available, set the autocast dtype to it and add `scaler = torch.amp.GradScaler("cuda")`: `scaler.scale(loss / group).backward()`, then `scaler.unscale_(opt)` **before** clipping, then `scaler.step(opt)` and `scaler.update()`. With a scaler, an occasional non-finite gradient is normal and that step is skipped, so remove the hard error, and call `sched.step()` only if `scaler.get_scale()` did not fall in `update()`. Save `scaler.state_dict()` in the checkpoint.
 
 ## 2. Learning rate
 
@@ -100,7 +107,7 @@ The gradual route below suits vision models and small data. For transformer text
 2. Freeze the backbone, train the head for an epoch or so. This number is a useful baseline by itself (linear probe).
 3. Unfreeze, with a backbone learning rate 5 to 10 times lower than the head, or layer-wise decay.
 4. Little data (hundreds): freeze more, augment more, or use adapters such as LoRA.
-5. When frozen, BatchNorm layers must stay in `eval()` mode, or their running statistics keep changing. `requires_grad=False` does not stop that, and `model.train()` switches them back.
+5. When frozen, BatchNorm layers must stay in `eval()` mode, or their running statistics keep changing. `requires_grad=False` does not stop that, and `model.train()` switches them back; `set_train_mode` above handles both.
 
 ## 4. Regularisation, in the order to try
 

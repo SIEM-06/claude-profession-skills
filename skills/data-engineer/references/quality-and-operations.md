@@ -16,7 +16,7 @@ Read this when adding tests, agreeing on interfaces, handling an incident, or de
 | Distribution of key columns | Unit or currency change | Warn |
 
 - **Stop** when wrong data is worse than old data. **Warn** otherwise. Decide this with the consumer.
-- **Write, test, publish:** build into a hidden table, test, then swap. Consumers never see an untested state.
+- **Write, test, publish:** build into a hidden table, test, then swap. Consumers never see an untested state. `dbt build` alone does not do this: it replaces the table first and tests afterwards, and a failure stops only the models downstream. Build into a separate schema or branch and swap after the tests pass.
 - Set limits from history. A test that always fails teaches people to ignore tests.
 - Failing rows are saved, so the investigation starts with examples.
 
@@ -25,14 +25,17 @@ Read this when adding tests, agreeing on interfaces, handling an incident, or de
 Compare per day and source: row count, distinct keys, sums of the main amounts, minimum and maximum time.
 
 ```sql
-select coalesce(s.d, t.d) as d, s.n as source_n, t.n as target_n, s.amt as source_amt, t.amt as target_amt
-from (select order_date as d, count(*) n, sum(amount) amt from src_orders group by 1) s
-full outer join (select order_date as d, count(*) n, sum(amount_eur) amt from mart_orders group by 1) t on s.d = t.d
-where s.n is distinct from t.n or abs(coalesce(s.amt, 0) - coalesce(t.amt, 0)) > 0.01
+select coalesce(s.d, t.d) as d, s.n as source_n, t.n as target_n, s.keys as source_keys, t.keys as target_keys,
+       s.amt as source_amt, t.amt as target_amt
+from (select order_date as d, count(*) as n, count(distinct order_id) as keys, sum(amount_eur) as amt
+      from src_orders where ordered_at < :cutoff group by 1) s
+full outer join (select order_date as d, count(*) as n, count(distinct order_id) as keys, sum(amount_eur) as amt
+      from mart_orders where ordered_at < :cutoff group by 1) t on s.d = t.d
+where s.n is distinct from t.n or s.keys is distinct from t.keys or s.amt is distinct from t.amt
 order by 1;
 ```
 
-Both sides need the same cut-off time, or today will always differ.
+Both sides need the same cut-off time, or today will always differ, and the same currency. Exact decimals must match exactly; allow a tolerance only where a currency conversion rounds. Matching row counts prove little on their own: one order twice and another missing gives the same count.
 
 ## 3. Contracts between producer and consumer
 
@@ -74,7 +77,7 @@ Tell users early ("the sales figures since Tuesday are wrong, do not use them, n
 
 ## 6. Sensitive data
 
-- Classify columns at entry. Do not copy what nobody needs.
+- Classify columns **before** they land in raw. Dropping or tokenising personal data nobody needs is the exception to "load raw first". Keep the personal data you do need in its own table, joined by a token, so that raw files and history snapshots do not carry it and can stay unchanged when a person asks for deletion.
 - Hashing an email or phone number is pseudonymisation, not anonymisation: known values can be hashed and compared. Use a keyed hash or tokens, and still treat it as personal data.
 - Access by role, row and column rules in the warehouse, and access logs.
 - **Deletion must reach everywhere:** raw files, snapshots, backups on their cycle, extracts, training sets. Keep a map from person to tables. In table formats with time travel, deleted rows stay in old snapshots until these expire.

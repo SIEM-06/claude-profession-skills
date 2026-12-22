@@ -47,7 +47,7 @@ Yayımlanacak sayılar için yerleşik araç kullan (COCO değerlendirmesi); gö
 
 Duyarlılığı saat (ya da 1.000 parça) başına yanlış alarma karşı çiz ve noktayı, sonuçlarını kendi kelimeleriyle anlatarak kullanıcıya seçtir: "Bu ayarda 100 kusurun 97'sini buluyor, 1.000 parçadan 12 sağlam olanı ayırıyoruz." Sınıf başına ayrı eşik olağandır. Doğrulama verisinde seç, test setinde doğrula.
 
-**Olaylar:** başlangıcı, bitişi ve hangi gecikmenin tespit sayılacağını tanımla. Son n karede k isabet iste: titremeyi giderir, gecikme ekler (k ÷ görüntü hızı). Bulunan olayı, günlük yanlış alarmı ve gecikmeyi yaz.
+**Olaylar:** başlangıcı, bitişi ve hangi gecikmenin tespit sayılacağını tanımla. Son n karede k isabet iste: titremeyi giderir, ilk isabetten sonra gecikme ekler: isabetler art ardaysa (k - 1) ÷ görüntü hızı, değilse en çok (n - 1) ÷ görüntü hızı. En çok bir kare aralığı ve hesap süresi buna eklenir. Bulunan olayı, günlük yanlış alarmı ve gecikmeyi (medyan ve 95. yüzdelik) yaz.
 
 **Sayım:** aralık başına hata, yanlılık (sistematik olarak az mı?) ve toplam hata. Gün içinde birbirini götüren hatalar saat bazında önemli olabilir.
 
@@ -62,13 +62,13 @@ Duyarlılığı saat (ya da 1.000 parça) başına yanlış alarma karşı çiz 
 | Yanlış sınıf | Benzer türler | Sınıfları birleştir ya da kırpılmışta ikinci aşama |
 | Kötü konum | IoU 0,5'te iyi, 0,75'te kötü | Etiket kuralları, çözünürlük |
 | Çift | Bir nesnede iki kutu | Birleştirme eşiği |
-| Etiket yanlış | Model haklı | Etiketleri düzelt, önce test setinde |
+| Etiket yanlış | Model haklı | Eğitim ve doğrulama etiketlerini düzelt; test etiketlerini ayrıca denetle (aşağıda) |
 
-En emin 50 yanlış alarma ve rastgele 50 kaçırılana bak. Birçok projede azımsanmayacak bir kısmı yanlış etiket çıkar.
+**Doğrulama setinde** en emin 50 yanlış alarma ve rastgele 50 kaçırılana bak. Birçok projede azımsanmayacak bir kısmı yanlış etiket çıkar. Test etiketlerini bu yolla düzeltme: yalnızca bu modelin karşı çıktığı yerleri düzeltmek puanını yükseltir, modelin de paylaştığı hataları bırakır. Test setinin tamamını ya da rastgele bir bölümünü, hiçbir model çıktısını görmeyen kişilere yeniden etiketlet, sonra bütün modelleri yeniden hesapla.
 
 ## 5. Koşula göre
 
-Gündüz ve gece, yağmur, her saha, boyut (değerlendirme boyutunda piksel olarak küçük 32² altı, orta 96²'ye kadar, büyük üstü) ve örtülme için, her biri sayısıyla bir tablo. Tek şeyin bilerek değiştirildiği testler ekle: daha karanlık, bulanık, sıkıştırılmış, 5 derece dönmüş, kaymış. Sınırın ne kadar yakın olduğunu gösterirler.
+Gündüz ve gece, yağmur, her saha, boyut ve örtülme için, her biri sayısıyla bir tablo. Boyutu **özgün görüntünün** pikseliyle (ya da mm ile) ölç; böylece girdi boyutu farklı modeller karşılaştırılırken gruplar aynı kalır. COCO sınırları (alan 32² altı, 96² altı, üstü) yaklaşık 640 piksellik resimlere uygundur; yüksek çözünürlüklü kamera ya da küçük kusur için kendi sınırlarını seç. Tek şeyin bilerek değiştirildiği testler ekle: daha karanlık, bulanık, sıkıştırılmış, 5 derece dönmüş, kaymış. Sınırın ne kadar yakın olduğunu gösterirler.
 
 ## 6. Ne kadar kesin?
 

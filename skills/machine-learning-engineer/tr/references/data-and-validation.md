@@ -35,7 +35,7 @@ Tek bir soru sor: **canlıda yeni olan ne olacak?** Onu ayır.
 | İkisi birden | Grup ve zaman: sonraki dönemdeki yeni varlıklarda test et, eski varlıkları ayrı raporla |
 | Hiçbiri, satırlar gerçekten bağımsız | Katmanlı rastgele bölme |
 
-- Eğitim ile doğrulama arasında en az etiket penceresi kadar (varsa aksiyon boşluğunu da ekleyerek) boşluk bırak, yoksa son eğitim satırlarının etiketi doğrulama dönemiyle çakışır.
+- Eğitim ile doğrulama arasında ve son test döneminden önce en az toplam etiket gecikmesi kadar boşluk bırak: aksiyon boşluğu, etiket penceresi ve bildirim gecikmesi (ters ibraz aylar sürebilir). Yoksa son eğitim etiketleri sonraki dönemle çakışır ya da modelin eğitileceği gün henüz bilinmiyordur.
 - Son test dönemini kapalı tut. Her bakış değerinden biraz harcar.
 - Seçenekleri karşılaştırırken geliştirme bölümünde çapraz doğrulama yap. Tek bir bölme, yarım puanlık iyileşmeyi şanstan ayıramaz.
 
@@ -55,17 +55,21 @@ Aynı tarihte çok sayıda satır varsa (panel veri) satır üzerinde `TimeSerie
 import numpy as np
 
 def panel_time_splits(dates, n_splits=4, valid_days=28, gap_days=7):
-    """Yield (train_idx, valid_idx) for a panel: whole days only, with a gap."""
+    """List of (train_idx, valid_idx) for a panel: whole days only, with a gap."""
     dates = np.asarray(dates, dtype="datetime64[D]")
-    end = dates.max() + np.timedelta64(1, "D")
+    if np.isnat(dates).any():
+        raise ValueError("missing dates")
+    end, splits = dates.max() + np.timedelta64(1, "D"), []
     for k in range(n_splits, 0, -1):
         valid_end = end - np.timedelta64((k - 1) * valid_days, "D")
         valid_start = valid_end - np.timedelta64(valid_days, "D")
         train_end = valid_start - np.timedelta64(gap_days, "D")
         train = np.flatnonzero(dates < train_end)
         valid = np.flatnonzero((dates >= valid_start) & (dates < valid_end))
-        if len(train) and len(valid):
-            yield train, valid
+        if not len(train) or not len(valid):
+            raise ValueError(f"empty fold before {valid_end}: too little history")
+        splits.append((train, valid))
+    return splits   # a list, so several models can reuse it
 ```
 
 ## 4. Fark gerçek mi?

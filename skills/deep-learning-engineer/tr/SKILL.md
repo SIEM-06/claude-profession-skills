@@ -51,7 +51,7 @@ Dışa aktarılmış ya da kuantize edilmiş model yeni bir modeldir. Çıktıla
 | İnce ayar | Görüntü: yeni başlığı kısa süre eğit, sonra gövdeyi yaklaşık 10 kat küçük öğrenme oranıyla aç. Metin kodlayıcı: baştan itibaren her şeyi 1e-5 ile 5e-5 arasında eğit |
 | Optimizer | AdamW; bias ve normalizasyon katmanlarında weight decay yok |
 | Öğrenme oranı | Logaritmik ölçekte kısa taramayla bulunur; sonra ısınma ve kosinüs azalma |
-| Batch boyutu | Rahatça sığan en büyüğü; öncelikle hız ayarıdır |
+| Batch boyutu | İki ayrı sayı. GPU başına: hız için rahatça sığan en büyüğü. Optimizer adımı başına: metin ince ayarında 16-64, görüntüde 64-512 ve bir epoch'ta hâlâ çok adım kalacak kadar küçük; değişince öğrenme oranını yeniden ayarla |
 | Hassasiyet | Donanım destekliyorsa bfloat16 autocast; float16 gradient scaler ister |
 | Gradyan kırpma | Transformer ve tekrarlayan ağlarda global norm 1,0; normu kaydet |
 | Normalizasyon | GPU başına batch küçükse LayerNorm ya da GroupNorm; BatchNorm makul batch ister |
@@ -91,6 +91,8 @@ Düzeltme ve işe yaradığının kanıtı
 
 ## Kalite kapısı
 
+- [ ] Bölmede sızıntı yok: hastaya, konuşmacıya ya da videoya göre gruplu, gerekiyorsa zamana göre sıralı, yakın kopyalar kontrol edildi, normalizasyon yalnızca eğitim verisinden öğrenildi.
+- [ ] Raporlanan skor; erken durdurmanın, checkpoint seçiminin ve ayarın hiç görmediği bir test setinden geliyor.
 - [ ] Uzun çalıştırmadan önce model tek batch'i ezberledi.
 - [ ] Girdiler ön işlemeden sonra gözle incelendi.
 - [ ] Eğitim ve doğrulama ön işlemesi yalnızca istenen yerde (artırma) ayrışıyor.

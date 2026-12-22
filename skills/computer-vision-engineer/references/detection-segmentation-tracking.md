@@ -26,7 +26,9 @@ Names and rankings change every few months: look at current comparisons, then me
 
 ## 3. Small objects
 
-In this order: optics and distance; larger input; **tiles with overlap** (overlap larger than the largest small object, merge at the borders, and also run the full image for large objects); crop to the relevant zone; model with a high-resolution output layer. Tiles multiply computing time by their number.
+In this order: optics and distance; larger input; **tiles with overlap** (overlap larger than the largest object the tiles must find, and also run the full image for large objects); crop to the relevant zone; model with a high-resolution output layer. Tiles multiply computing time by their number.
+
+Two things go wrong with tiles. A box cut at a tile border overlaps the full box too little for ordinary merging, so a double stays: drop boxes that touch an inner border when the neighbouring tile covers the object, or merge per class by intersection over the **smaller** box (which can also swallow a small object standing in front of a large one of the same class). And a detector trained on shrunken full images sees another scale: train on tiles of the same size, empty ones included.
 
 ## 4. Merging boxes
 
@@ -62,18 +64,45 @@ def postprocess(boxes, scores, labels, conf=0.35, iou=0.6):
 2. Motion-based assignment (Kalman filter with overlap, ByteTrack type). Add appearance features when objects cross or disappear.
 3. Settings: how long a lost track lives, how many hits confirm a new one, which overlap is accepted.
 
-**Counting people or vehicles:** count tracks that cross a line, with direction, not boxes per frame. The track must be confirmed on both sides, which removes flicker at the line.
+**Counting people or vehicles:** count tracks that cross a line, with direction, not boxes per frame. The track must be confirmed on both sides, which removes flicker at the line; the counter below does that with a dead zone and k frames in a row.
 
 ```python
+import math
+
+def side(p, q, r):
+    return (q[0]-p[0])*(r[1]-p[1]) - (q[1]-p[1])*(r[0]-p[0])
+
 def crossed(prev, cur, a, b):
-    """+1 or -1 when the path prev->cur crosses the segment a->b, else 0. Points are (x, y)."""
-    side = lambda p, q, r: (q[0]-p[0])*(r[1]-p[1]) - (q[1]-p[1])*(r[0]-p[0])
+    """+1 or -1 when prev->cur crosses the segment a->b (ends included), else 0. A point on the line is no crossing."""
     s0, s1 = side(a, b, prev), side(a, b, cur)
-    t0, t1 = side(prev, cur, a), side(prev, cur, b)
-    if (s0 >= 0) != (s1 >= 0) and (t0 >= 0) != (t1 >= 0):
-        return 1 if s1 >= 0 else -1
-    return 0
+    if s0 * s1 >= 0 or side(prev, cur, a) * side(prev, cur, b) > 0:
+        return 0
+    return 1 if s1 > 0 else -1
+
+class LineCounter:
+    """Counts a track once it has been k frames in a row beyond the dead zone (band, in pixels) on the other side."""
+    def __init__(self, a, b, band=5.0, k=3):
+        self.a, self.b, self.band, self.k = a, b, band, k
+        self.state = {}                                  # track id -> [last confirmed point, its side, new side, hits]
+
+    def update(self, track_id, point):
+        d = side(self.a, self.b, point) / math.dist(self.a, self.b)
+        now = 0 if abs(d) <= self.band else (1 if d > 0 else -1)
+        st = self.state.setdefault(track_id, [None, 0, 0, 0])
+        if now == 0 or now == st[1]:
+            if now:
+                st[0] = point
+            st[2:] = [0, 0]
+            return 0
+        st[2:] = [now, st[3] + 1 if st[2] == now else 1]
+        if st[3] < self.k:
+            return 0
+        result = crossed(st[0], point, self.a, self.b) if st[0] else 0
+        st[:] = [point, now, 0, 0]
+        return result
 ```
+
+Delete the state of tracks that have ended. Set `band` from the jitter of a standing object, `k` from the image rate and the fastest object.
 
 Use the bottom centre of the box for things standing on the ground; it lies on the ground plane, the centre does not. Dense crowds: density estimation instead of boxes.
 

@@ -29,7 +29,7 @@ Write down what influences treatment and outcome, as a small diagram. Then decid
 
 - For difference in differences with **different start dates**, the usual two-way fixed effects regression can be badly biased when effects vary. Use an estimator built for staggered adoption.
 - Similar earlier trends support the assumption; they do not prove it.
-- Cluster standard errors at the level where treatment was assigned. With few clusters (under about 30 to 40), the usual ones are too small; use the wild cluster bootstrap or a small-sample correction such as CR2.
+- Cluster standard errors at the level where treatment was assigned. With few clusters (under about 30 to 40), the usual ones are too small; use the wild cluster bootstrap or a small-sample correction such as CR2. Count the **treated** clusters too: with only one or a few, all of these fail, even among 50 clusters. Then compare the effect with the "effects" you get by pretending that each untreated cluster was treated.
 - Report a sensitivity statement: how strong would a hidden factor have to be to remove the effect?
 
 **Before and after alone** is the weakest design: season, trend, and **regression to the mean** (the worst shops improve anyway) all look like success.
@@ -48,8 +48,9 @@ Write down what influences treatment and outcome, as a small diagram. Then decid
 ```python
 import statsmodels.formula.api as smf
 
-fit = smf.ols("spend ~ treated + tenure + C(region)", data=df).fit(
-    cov_type="cluster", cov_kwds={"groups": df["store_id"]})     # no missing values in these columns
+d = df[["spend", "treated", "tenure", "region", "store_id"]].dropna().astype({"treated": int})   # report how many go
+fit = smf.ols("spend ~ treated + tenure + C(region)", data=d).fit(
+    cov_type="cluster", cov_kwds={"groups": d["store_id"]})
 print(fit.params["treated"], fit.conf_int().loc["treated"].tolist())
 ```
 
@@ -57,18 +58,20 @@ print(fit.params["treated"], fit.conf_int().loc["treated"].tolist())
 
 | Compare | Usual choice | If assumptions fail |
 |---|---|---|
-| Two means, independent | Welch's t-test | Bootstrap; permutation test |
-| Two means, paired | Paired t-test on differences | Wilcoxon signed-rank |
+| Two means, independent | Welch's t-test | Bootstrap; permutation test on the t statistic |
+| Two means, paired | Paired t-test on differences | Bootstrap or sign-flip test of the mean difference |
 | Two proportions | Interval for the difference | Fisher or Barnard for small counts |
-| Several means | ANOVA, then planned comparisons with correction | Kruskal-Wallis |
+| Several means | The comparisons planned in advance, with correction; Welch's ANOVA for an overall answer | Bootstrap |
 | Categories | Chi-square | Fisher; combine rare cells |
 | Relation of two numbers | Pearson with a plot | Spearman |
 | Counts per time | Poisson; negative binomial when variance exceeds the mean | |
 | Time until event | Kaplan-Meier, Cox | |
 
+Rank tests (Mann-Whitney, Wilcoxon, Kruskal-Wallis) ask whether one group tends to have larger values, not whether the average differs. Do not swap them in when the question is about average revenue.
+
 Do not run a normality test to decide; with large samples it rejects everything, with small ones nothing. Look at the plot. Independence matters far more than normality.
 
-**Bootstrap** gives an interval for almost any statistic: resample the independent units, recompute, take percentiles. It fails for extremes such as the maximum, and with very few units.
+**Bootstrap** gives an interval for almost any statistic: resample the independent units, recompute, take percentiles (BCa when the data is skewed). It fails for extremes such as the maximum, and with fewer than about 20 to 30 units its intervals are too narrow.
 
 ## 5. Words that are often wrong
 
@@ -80,4 +83,4 @@ Do not run a normality test to decide; with large samples it rejects everything,
 
 ## 6. Small numbers
 
-Under about 30 units: show every point, use exact or bootstrap methods, avoid subgroups, avoid percentages ("3 of 7", not "43%"). Zero events in n cases: the upper 95% limit is about 3/n.
+Under about 30 units: show every point, use exact or permutation methods, avoid subgroups, avoid percentages ("3 of 7", not "43%"). Zero events in n cases: the upper 95% limit is 1 − 0.05^(1/n), one-sided. From about 30 cases on that is close to 3/n; with 5 cases it is 45%, not 60%.

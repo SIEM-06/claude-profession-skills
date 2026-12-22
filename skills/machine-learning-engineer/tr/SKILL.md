@@ -105,7 +105,7 @@ Düzeltme ve işe yaradığını kanıtlayacak ölçüm
 ## Kalite kapısı
 
 - [ ] Her özellik, varış gecikmesi dahil, tahmin anında erişilebilir.
-- [ ] Hiçbir varlık, kopya ya da gelecekten gelen satır bölmenin iki tarafında birden yok.
+- [ ] Gelecekten gelen satır ya da yakın kopya bölmeyi aşmıyor; canlıda yeni varlıklar gelecekse aynı varlık da iki tarafta yok.
 - [ ] Öğrenilen bütün ön işleme eğitim katlarının içinde yapılıyor.
 - [ ] Son test seti bir kez, son sayı için kullanıldı.
 - [ ] Sonuçlar önemsiz temel çizgi ve bugünkü süreçle karşılaştırıldı.

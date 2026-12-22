@@ -14,7 +14,7 @@ Read this for out-of-memory errors, slow training, memory and time estimates, mi
 
 So a 7-billion-parameter model does not train fully on one 24 GB card. Freeze most of it (LoRA), quantise the frozen part, or shard it over several cards.
 
-Activations grow with batch × length or resolution × depth. Do not guess: run one step at two batch sizes, read `torch.cuda.max_memory_allocated()`, and extrapolate the line.
+Activations grow with batch × length or pixel count × depth; doubling the image side quadruples them. Do not guess: at each of two batch sizes run one full step, call `torch.cuda.reset_peak_memory_stats()`, run a second, and read `torch.cuda.max_memory_allocated()`. The second step matters because AdamW creates its state only at the end of the first. Extrapolate the line and leave 10 to 15% for fragmentation.
 
 **Time:** measure steps per second over 200 steps after warm-up. Hours = steps ÷ rate ÷ 3600. Cost = hours × GPUs × price. Look up the current price; show the arithmetic.
 
@@ -38,11 +38,12 @@ from torch.profiler import ProfilerActivity, profile, schedule
 
 acts = [ProfilerActivity.CPU] + ([ProfilerActivity.CUDA] if torch.cuda.is_available() else [])
 with profile(activities=acts, schedule=schedule(wait=5, warmup=3, active=5, repeat=1)) as prof:
-    for step, batch in zip(range(13), loader):
+    for step, batch in zip(range(13), loader):        # needs at least 13 batches
         train_step(batch)
         prof.step()
-sort = "self_device_time_total" if torch.cuda.is_available() else "self_cpu_time_total"
-print(prof.key_averages().table(sort_by=sort, row_limit=15))
+print(prof.key_averages().table(sort_by="self_cpu_time_total", row_limit=15))   # data loading, waiting
+if torch.cuda.is_available():
+    print(prof.key_averages().table(sort_by="self_device_time_total", row_limit=15))
 ```
 
 Faster first test: **train on one cached batch in a loop.** Much higher throughput than normal means the data pipeline is the limit, and no GPU change will help.
@@ -69,16 +70,16 @@ Use a library (Accelerate, Lightning, TorchTitan, or similar) unless there is a 
 
 **DDP checklist**
 
-- Launch with `torchrun`; one process per GPU.
+- Launch with `torchrun`; one process per GPU. Bind each one first: `torch.cuda.set_device(int(os.environ["LOCAL_RANK"]))`, and pass `device_ids=[local_rank]` to DDP. Otherwise every process lands on GPU 0.
 - `DistributedSampler`, and call `sampler.set_epoch(epoch)` every epoch, or every epoch has the same order.
 - Effective batch = per-GPU batch × GPUs × accumulation. Revisit the learning rate.
-- Metrics: sum numerators and counts across processes with `all_reduce`, then divide. Samplers may pad with repeated samples, so exact evaluation needs care or one process.
-- Save from rank 0 only, load on every rank with `map_location`.
+- Metrics: sum numerators and counts across processes with `all_reduce`, then divide. `DistributedSampler` pads with repeated samples; for an exact figure give each rank `Subset(data, range(rank, len(data), world_size))` and run the unwrapped `model.module`. Evaluating on rank 0 alone makes the others wait, and a long wait ends in a timeout.
+- Save `model.module.state_dict()` from rank 0 only; put a barrier before others read it, and load with `map_location="cpu"` or the rank's own GPU.
 - Use `no_sync()` for accumulation steps that do not update.
 - A hang usually means the ranks took different paths: one crashed, one had fewer batches, or one skipped a collective call. Look at the logs of **all** ranks.
 - Convert BatchNorm to SyncBatchNorm if per-GPU batches are small.
 
-**FSDP2 order of operations** (verify against the current tutorial): build the model; apply `fully_shard` to each large block, then to the root; **then** create the optimiser, so that it holds the sharded parameters. Set precision with its mixed precision policy rather than wrapping everything in autocast. `clip_grad_norm_` works on the sharded parameters. Save with the distributed checkpoint API, and test loading before the long run.
+**FSDP2 order of operations** (verify against the current tutorial): build the model, on the `meta` device if a full copy per process would not fit; apply `fully_shard` to each large block, then to the root; if it was built on `meta`, call `to_empty(device="cuda")` and load or initialise the weights; **then** create the optimiser, so that it holds the sharded parameters. Set precision with its mixed precision policy rather than wrapping everything in autocast. `clip_grad_norm_` works on the sharded parameters. Save with the distributed checkpoint API, and test loading before the long run.
 
 ## 6. Scaling honestly
 

@@ -32,7 +32,7 @@ log = logging.getLogger("scoring")
 state: dict = {}
 
 class Features(BaseModel):
-    model_config = ConfigDict(extra="forbid")               # unknown fields are an error, not a surprise
+    model_config = ConfigDict(extra="forbid")               # unknown fields are an error; needs a versioned path
     tenure_days: int = Field(ge=0, le=36500)
     orders_30d: int = Field(ge=0)
 
@@ -52,15 +52,15 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 @app.get("/livez")
-def livez(): return {"ok": True}                            # the process runs
+async def livez(): return {"ok": True}                      # the process runs; async, so never queued behind /score
 
 @app.get("/readyz")
-def readyz(response: Response):                             # it can take traffic
+async def readyz(response: Response):                       # it can take traffic
     if "model" not in state:
         response.status_code = 503
     return {"ready": "model" in state}
 
-@app.post("/score")
+@app.post("/v1/score")
 def score(f: Features) -> Score:                            # plain def: runs in a thread, does not block the loop
     rid, start = str(uuid.uuid4()), time.perf_counter()
     try:
@@ -79,8 +79,9 @@ def score(f: Features) -> Score:                            # plain def: runs in
 
 `load_model` is yours: it returns an object with a `score` method and a version.
 
+- **Probes.** Keep them `async`: a plain `def` probe waits in the same thread pool as scoring, so under load Kubernetes would restart healthy copies and make the overload worse. Uvicorn opens the port only after `lifespan` has loaded the model, so give slow loads a startup probe, and add a short `preStop` delay so that traffic stops before the process does.
 - **Configure logging.** By default Python drops INFO lines and the `extra` fields. Use a JSON handler at INFO and check that the prediction log really arrives. Mask personal features.
-- **Threads.** Plain `def` endpoints run in a thread pool, while NumPy, PyTorch, or the boosting library start threads of their own. Set `OMP_NUM_THREADS` or the library's setting so that workers × threads stays within the cores, or the slowest requests get much slower. Every worker process holds its own copy of the model: memory = workers × model.
+- **Threads.** Plain `def` endpoints run in a pool of 40 threads per worker, while NumPy, PyTorch, or the boosting library start threads of their own. Limit how many requests a worker scores at once (a semaphore, with 429 for the rest) and set `OMP_NUM_THREADS` or the library's setting, so that workers × requests at once × library threads stays within the cores. One library thread per request is a good start. Check that the model is safe to call from several threads. Every worker process holds its own copy of the model: memory = workers × model.
 - Catching every exception keeps the service alive but can hide a bug behind fallbacks. That is why the rate of fallbacks needs an alert.
 
 Add authentication, rate limits, and metrics at the gateway or here. Keep liveness trivial: if it checks a database, a database outage restarts every healthy copy.
@@ -122,4 +123,4 @@ Example: 200 requests per second at 50 ms means 10 in progress. A copy handles 2
 
 ## 8. Cost
 
-Know the **cost per thousand predictions**, by model and by team, from tagged resources. The usual waste, in order: idle GPUs, oversized instances, development resources left running, logs kept forever, retraining nobody needs, scoring entities nobody looks at. Set budgets with alerts at 50, 80, and 100%, and a hard limit where the provider allows it.
+Know the **cost per thousand predictions**, by model and by team, from tagged resources. The usual waste, in order: idle GPUs, oversized instances, development resources left running, logs kept forever, retraining nobody needs, scoring entities nobody looks at. Set budgets with alerts at 50, 80, and 100%, and on a sudden rise in spending. Put hard limits on development accounts, batch jobs, and single customers. A hard limit on the account that serves production turns a busy day into an outage; use rate limits and a cheaper fallback there.

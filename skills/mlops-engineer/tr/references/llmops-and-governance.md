@@ -53,6 +53,9 @@ Kullanıcı isteği başına bir iz, adım başına (arama, model çağrısı, a
 - Uçlar: kimlik doğrulama, hız sınırı, girdi boyutu sınırı. Açık çıkarım uçları ve notebook sunucuları saatler içinde bulunur.
 - Bağımlılıkları ve temel imajları sabitle, tara.
 - Kullanıcıların etkileyebildiği eğitim verisi zehirlenebilir: tek kaynağın ağırlığını sınırla, ani büyümeyi izle.
+- **Arama:** çağıranın müşteri ve belge haklarını arama sorgusunun içinde uygula. Prompt, modelin zaten aldığını gizleyemez.
+- **Araçlar:** kullanıcı metnini, belgeleri ve araç sonuçlarını güvenilmez say. Araçları ortak yönetici anahtarıyla değil çağıran kullanıcının haklarıyla çalıştır, argümanları kodda kontrol et, geri alınamayanı bir insan onaylasın.
+- **Model sağlayıcıları:** müşteri verisi göndermeden önce saklama ve eğitim koşullarına bak, sırları ve kişisel veriyi önce çıkar, sistemin hangi adreslere ulaşabildiğini kısıtla.
 
 ## 5. Kayıtlar
 

@@ -11,7 +11,7 @@ field of view        ≈ sensor width × distance / focal length      (distance 
 motion blur in pixels = speed in mm/s × exposure in s × pixels per mm
 ```
 
-Example: field of view 400 mm, camera 2448 pixels wide: 6.1 pixels per mm. A scratch of 0.3 mm covers 1.8 pixels: too little. For 10 pixels you need 33 pixels per mm, so a view of about 73 mm, or several cameras. A belt at 500 mm/s with 1 ms exposure at 6.1 pixels per mm blurs by 3 pixels; at 0.2 ms, 0.6 pixels.
+Example: field of view 400 mm, camera 2448 pixels wide: 6.1 pixels per mm. A scratch of 0.3 mm covers 1.8 pixels: too little. For 3 to 4 pixels, enough to find a high-contrast scratch, you need 10 to 13 pixels per mm: a view of about 185 to 245 mm, so two or three cameras. To measure its width (about 10 pixels) you need 33 pixels per mm, a view of about 73 mm. A belt at 500 mm/s with 1 ms exposure at 6.1 pixels per mm blurs by 3 pixels; at 0.2 ms, 0.6 pixels.
 
 These figures are the upper limit: lens sharpness, focus, and depth of field decide what is really resolved. Look at a test chart or a real part.
 
@@ -19,7 +19,8 @@ These figures are the upper limit: lens sharpness, focus, and depth of field dec
 
 ## 2. Light and camera
 
-- Keep light constant: own lamp, cover against daylight, fixed exposure, gain, and white balance. Automatic settings change the picture between shots.
+- **Indoors, controlled:** keep light constant with your own lamp, a cover against daylight, and fixed exposure, gain, and white balance. Automatic settings change the picture between shots.
+- **Outdoors or changing light:** fixed exposure gives white pictures at noon and black ones at night. Use automatic exposure with limits: a longest exposure (motion blur) and a highest gain (noise). Test the switch between day and night (infrared) mode.
 - Direction reveals: low side light for scratches and embossing, backlight for outlines and holes, diffuse light for shiny parts, polarising filters against glare.
 - Global shutter for fast movement; rolling shutter bends moving things.
 - Fixed mount with marks. Record position and settings, so the camera can be put back.

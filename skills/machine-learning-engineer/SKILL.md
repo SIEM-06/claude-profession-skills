@@ -105,7 +105,7 @@ Fix, and the measurement that will prove it
 ## Quality gate
 
 - [ ] Every feature is available at prediction time, including its arrival delay.
-- [ ] No entity, duplicate, or future row crosses the split.
+- [ ] No future row or near-duplicate crosses the split, and no entity does if production will see new ones.
 - [ ] All fitted preprocessing happens inside the training folds.
 - [ ] The final test set was used once, for the final number.
 - [ ] Results are compared with a trivial baseline and the current process.

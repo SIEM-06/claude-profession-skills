@@ -62,7 +62,7 @@ Further reading on the same ground, not opened while writing:
 
 ## Status
 
-Version 0.1, December 2026. The gate, drift, registry, and service examples were run (MLflow 3.19, FastAPI). No Kubernetes or cloud deployment was tried. The text was criticised and corrected in two rounds by AI reviewers (Claude Opus 5.6 and Claude Fable 5.2). It has not been tested against a formal evaluation set and has not been reviewed by practitioners. Corrections from people who do this job are welcome.
+Version 0.1, December 2026. The gate, drift, registry, and service examples were run (MLflow 3.19, FastAPI). No Kubernetes or cloud deployment was tried. The text was criticised and corrected in three rounds by AI reviewers (Claude Opus 5.6, Claude Fable 5.2, and Gemini Neon 4). It has not been tested against a formal evaluation set and has not been reviewed by practitioners. Corrections from people who do this job are welcome.
 
 ## License
 

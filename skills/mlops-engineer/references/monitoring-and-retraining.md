@@ -36,9 +36,9 @@ import numpy as np
 def psi(reference, current, bins=10, eps=1e-4):
     """Population stability index for a numeric feature, with quantile bins from the reference."""
     reference, current = (np.asarray(a, float) for a in (reference, current))
-    ref, cur = reference[~np.isnan(reference)], current[~np.isnan(current)]
+    ref, cur = reference[np.isfinite(reference)], current[np.isfinite(current)]
     if len(ref) == 0 or len(cur) == 0:
-        raise ValueError("no non-missing values to compare")
+        raise ValueError("no finite values to compare")
     qs = np.quantile(ref, np.linspace(0, 1, bins + 1))
     spikes = qs[1:][qs[1:] == qs[:-1]]                        # a value so frequent that it fills a whole bin
     edges = np.unique(np.r_[qs[1:-1], spikes, np.nextafter(spikes, -np.inf)])     # gets a bin of its own
@@ -52,7 +52,7 @@ def psi(reference, current, bins=10, eps=1e-4):
 - **Small samples look like drift.** Without any change, the expected value is about (bins − 1) × (1/n_reference + 1/n_current): about 0.2 with 50 current rows (empty bins push it above the formula), 0.045 with 200. Use several hundred rows per window, or fewer bins.
 - With large samples, statistical tests call every tiny change significant. Use an effect size.
 - With 200 features some always move. Weigh by importance, and alert on the few that matter plus the score itself.
-- Watch the share of missing values separately; this function ignores them.
+- Watch the share of missing and infinite values separately; this function ignores them.
 - Compare with the same weekday or season, not just the training set.
 
 ## 4. Alerts people respect
@@ -78,6 +78,8 @@ Measure decay before choosing a rhythm: train on data up to month M, test on M+1
 - A retrained model passes the same gates as a new one. Never straight to production.
 - Before retraining after a drop, find the cause. Retraining on a broken feed teaches the fault.
 - Decide the data window (all, rolling, weighted). Test it instead of assuming.
+- Leave out rows younger than the label delay. A customer who has not left **yet** looks like one who stayed, and every automatic cycle teaches the model to miss more.
+- Where the model's own actions change the outcome (blocked payments, called customers), learn and measure on the untouched holdout group or correct for the action. Otherwise the model learns its own past decisions.
 - If retraining no longer helps, the target, the features, or the use has changed. Go back to the framing.
 
 ## 6. "The model got worse": order of investigation

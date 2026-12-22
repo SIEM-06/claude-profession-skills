@@ -36,9 +36,9 @@ import numpy as np
 def psi(reference, current, bins=10, eps=1e-4):
     """Population stability index for a numeric feature, with quantile bins from the reference."""
     reference, current = (np.asarray(a, float) for a in (reference, current))
-    ref, cur = reference[~np.isnan(reference)], current[~np.isnan(current)]
+    ref, cur = reference[np.isfinite(reference)], current[np.isfinite(current)]
     if len(ref) == 0 or len(cur) == 0:
-        raise ValueError("no non-missing values to compare")
+        raise ValueError("no finite values to compare")
     qs = np.quantile(ref, np.linspace(0, 1, bins + 1))
     spikes = qs[1:][qs[1:] == qs[:-1]]                        # a value so frequent that it fills a whole bin
     edges = np.unique(np.r_[qs[1:-1], spikes, np.nextafter(spikes, -np.inf)])     # gets a bin of its own
@@ -52,7 +52,7 @@ def psi(reference, current, bins=10, eps=1e-4):
 - **Küçük örnek kayma gibi görünür.** Hiçbir değişiklik yokken beklenen değer yaklaşık (bölme − 1) × (1/n_referans + 1/n_güncel) olur: 50 güncel satırda 0,2 civarı (boş bölmeler formülün üstüne iter), 200 satırda 0,045. Pencere başına birkaç yüz satır ya da daha az bölme kullan.
 - Büyük örnekte istatistik testleri her küçük değişikliğe anlamlı der. Etki büyüklüğü kullan.
 - 200 özellikte bazıları hep oynar. Öneme göre ağırlıklandır, önemli birkaçında ve skorun kendisinde alarm kur.
-- Eksik değer payını ayrıca izle; bu fonksiyon onları yok sayar.
+- Eksik ve sonsuz değer payını ayrıca izle; bu fonksiyon onları yok sayar.
 - Yalnızca eğitim setiyle değil aynı haftanın günü ya da mevsimle karşılaştır.
 
 ## 4. İnsanların ciddiye aldığı alarmlar
@@ -78,6 +78,8 @@ Ritim seçmeden önce bozulmayı ölç: M ayına kadarki veriyle eğit, M+1, M+2
 - Yeniden eğitilen model yenisiyle aynı kapılardan geçer. Asla doğrudan canlıya gitmez.
 - Düşüşten sonra yeniden eğitmeden önce nedeni bul. Bozuk akışla eğitim hatayı öğretir.
 - Veri penceresine (hepsi, kayan, ağırlıklı) karar ver. Varsayma, dene.
+- Etiket gecikmesinden genç satırları dışarıda bırak. **Henüz** ayrılmamış müşteri kalmış gibi görünür ve her otomatik döngü modele daha çok kaçırmayı öğretir.
+- Modelin kendi aksiyonu sonucu değiştiriyorsa (engellenen ödeme, aranan müşteri) dokunulmayan kontrol grubunda öğren ve ölç ya da aksiyonun etkisini düzelt. Yoksa model kendi geçmiş kararlarını öğrenir.
 - Yeniden eğitim artık yardım etmiyorsa hedef, özellikler ya da kullanım değişmiştir. Problemin tanımına dön.
 
 ## 6. "Model kötüleşti": inceleme sırası

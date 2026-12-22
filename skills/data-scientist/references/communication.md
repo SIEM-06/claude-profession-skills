@@ -7,7 +7,7 @@ Read this when making charts, writing reports, or presenting to people who decid
 Answer, reason, evidence, limits, next step. The first two sentences must work alone, since many readers stop there.
 
 > **Weak:** "We analysed 1.2 million sessions with a mixed model. The effect was significant (p = 0.02)."
-> **Better:** "The new checkout is worth keeping. It raised completed orders from 5.0% to 5.4%, about 800 more orders a month at current traffic. The true gain is probably between 150 and 1,450. We saw no change in returns."
+> **Better:** "The new checkout is worth keeping. It raised completed orders from 5.0% to 5.4%, about 800 more orders a month at current traffic. Anything between 150 and 1,450 fits the data. Returns moved by +0.05 points, and at worst by +0.2, inside the limit of 0.5 we had agreed."
 
 Check such translations by calculation: 200,000 checkouts a month × 0.4 points = 800.
 
@@ -15,7 +15,7 @@ Check such translations by calculation: 200,000 checkouts a month × 0.4 points 
 
 | Evidence | Say | Not |
 |---|---|---|
-| Strong experiment, narrow interval | "It raised sales by about 4%, likely between 3 and 5" | "Proven" |
+| Strong experiment, narrow interval | "It raised sales by about 4%; 3 to 5 fits the data" | "Proven" |
 | Wide interval including zero | "We cannot tell yet. Anything from −2% to +6% fits the data" | "No effect" |
 | Observational, checks passed | "The evidence suggests; the main doubt is ..." | "It causes" |
 | Pattern found by searching | "Worth testing" | "We discovered" |
