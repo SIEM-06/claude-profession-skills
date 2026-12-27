@@ -7,7 +7,7 @@ A growing collection of Claude skills, one per profession. Each skill makes Clau
 The goal is a professional-grade skill for every profession. New ones are added regularly.
 
 > [!IMPORTANT]
-> **Status: early drafts, not professionally reviewed.** These skills were written with AI assistance. None of them has been reviewed by a practitioner of its field, and none has been run through a formal set of test prompts yet. In the eight AI specialist skills, most code examples were run; each README says what was and was not. Treat their output as a well-structured starting point, not as professional advice. Review and corrections from people who do these jobs are very welcome.
+> **Status: early drafts, not professionally reviewed.** These skills were written with AI assistance. None of them has been reviewed by a practitioner of its field, and none has been run through a formal set of test prompts yet. In the eight AI specialist skills, and in the five game art studio skills, most code examples were run or type-checked; each README says what was and was not. Treat their output as a well-structured starting point, not as professional advice. Review and corrections from people who do these jobs are very welcome.
 
 ## Skills
 
@@ -35,6 +35,11 @@ The goal is a professional-grade skill for every profession. New ones are added 
 | [**Sales Manager**](skills/sales-manager/) | Sales | Decides who to sell to, opens conversations honestly, discovers before pitching, runs each deal on a written plan with the buyer, keeps the pipeline truthful, and forecasts from evidence. | [EN](skills/sales-manager/README.md) · [TR](skills/sales-manager/README.tr.md) |
 | [**Customer Support Manager**](skills/customer-support-manager/) | Customer support | Answers the real question first, prioritises by impact and urgency, escalates with a reproducible case, writes every repeated answer down once, measures quality, and turns contacts into fixes. | [EN](skills/customer-support-manager/README.md) · [TR](skills/customer-support-manager/README.tr.md) |
 | [**Software Developer**](skills/software-developer/) | Software development | Reads the codebase before writing, makes the smallest change that works, writes tests with it, proves it by running it, and reports honestly what was and was not verified. | [EN](skills/software-developer/README.md) · [TR](skills/software-developer/README.tr.md) |
+| [**Game Art Director**](skills/game-art-director/) | Game art direction | Locks measurable visual rules (value tiers, one light, one projection, pixel grid, typography, banned patterns) and writes them as files the game imports: art bible, theme tokens, asset manifest, a style block for image and 3D generators. Checks colour parity and contrast with a script. | [EN](skills/game-art-director/README.md) · [TR](skills/game-art-director/README.tr.md) |
+| [**Game UI Implementer**](skills/game-ui-implementer/) | Game UI | Builds HUDs, menus and inventories into the running game from the tokens, with every control state, gamepad and keyboard navigation, safe areas, scaling and translation-ready text. | [EN](skills/game-ui-implementer/README.md) · [TR](skills/game-ui-implementer/README.tr.md) |
+| [**Game 2D Asset Forge**](skills/game-2d-asset-forge/) | 2D and pixel art | Draws sprites, tiles and icons in code that run on the next launch, or writes Midjourney, FLUX and ComfyUI prompts plus the loaders that make a dropped-in PNG work, with a fallback until it arrives. | [EN](skills/game-2d-asset-forge/README.md) · [TR](skills/game-2d-asset-forge/README.tr.md) |
+| [**Game 3D Pipeline**](skills/game-3d-pipeline/) | 3D art and pipeline | Builds stylized 3D, calibrated materials and a proper lighting rig in the scene, and imports GLB models from Meshy, Tripo or Blender at the right scale, pivot and orientation. | [EN](skills/game-3d-pipeline/README.md) · [TR](skills/game-3d-pipeline/README.tr.md) |
+| [**Game Tech Artist**](skills/game-tech-artist/) | Technical art | Shaders, VFX, post-processing and game feel (trauma shake, hit-stop, hit flash, squash and stretch) for the exact engine and pipeline, attached to real events and kept inside the frame budget. | [EN](skills/game-tech-artist/README.md) · [TR](skills/game-tech-artist/README.tr.md) |
 
 > [!WARNING]
 > **Bedside (the doctor skill): no physician has reviewed it.** It was written by a non-physician with AI assistance and has not been clinically validated. It is not a medical device, it does not diagnose or treat, and it is not a substitute for a doctor, a pharmacist, or emergency services. In an emergency, call your local emergency number. Read its [DISCLAIMER](skills/bedside-doctor/DISCLAIMER.md) before using it.
@@ -77,6 +82,20 @@ Owner (the human; final say on money, people, legal matters, anything public)
 
 Each one works alone as an ordinary skill. What makes them a team is a shared file, `references/team-protocol.md`, that every role carries: how to receive a brief, when delegating to sub-agents pays off and when it does not, a brief template, how to review returned work, a quality gate nothing leaves without passing, how to report upward, and the list of things that always go to the human owner (spending, publishing, deleting, anything legal). The [HR Partner](skills/hr-partner/) skill fits the same office for people matters.
 
+## The game art studio: five roles, one art bible
+
+Five of the skills work as a small art department for any game, in any engine (Godot, Unity, Three.js, Phaser, PixiJS, Canvas) and any style (pixel art, isometric, low-poly, horror, terminal UI). The art director runs first and writes three files into the game's repository; the other four read them, so the style is explained once and every screen, sprite, model and effect follows it.
+
+```text
+Game Art Director  ->  docs/art-bible.md  +  theme token file (code)  +  docs/asset-manifest.json
+                            |
+        ┌───────────────────┼────────────────────┬───────────────────┐
+  Game UI Implementer  Game 2D Asset Forge  Game 3D Pipeline  Game Tech Artist
+  menus, HUD           sprites, tiles       models, lighting  shaders, VFX, feel
+```
+
+They share `references/studio-protocol.md`: who owns which file, the manifest schema, how one role asks another for a change, and what always goes back to you (spending generator credits, licences, replacing your own art, AI disclosure). Each also works alone. Code recipes were type-checked (TypeScript with three.js r188, PixiJS 8, Phaser 4) or run (Python, and GDScript and shaders in Godot 4.7.2); each README says what was not.
+
 ## What the skills have in common
 
 - **Method over facts.** Each skill teaches Claude how a practitioner works (what to ask, in what order, what to never skip), not a list of things to recite.
@@ -90,7 +109,7 @@ Each one works alone as an ordinary skill. What makes them a team is a shared fi
 
 Each skill is a self-contained folder. Install only the ones you want.
 
-**Claude Code plugin (one command, installs all twenty-two skills)**
+**Claude Code plugin (one command, installs all twenty-seven skills)**
 
 ```text
 /plugin install profession-skills --marketplace SIEM-06/claude-profession-skills
@@ -120,6 +139,11 @@ done
 for s in general-manager general-coordinator project-coordinator \
          marketing-manager social-media-manager advertising-manager \
          finance-manager sales-manager customer-support-manager software-developer; do
+  cp -r "skills/$s" ~/.claude/skills/"$s"
+done
+
+# the game art studio
+for s in game-art-director game-ui-implementer game-2d-asset-forge game-3d-pipeline game-tech-artist; do
   cp -r "skills/$s" ~/.claude/skills/"$s"
 done
 ```

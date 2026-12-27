@@ -7,7 +7,7 @@ Her meslek için bir tane olmak üzere, büyüyen bir Claude skill koleksiyonu. 
 Hedef, her meslek için profesyonel düzeyde bir skill. Yenileri düzenli olarak ekleniyor.
 
 > [!IMPORTANT]
-> **Durum: erken taslaklar, uzman incelemesinden geçmedi.** Bu skill'ler yapay zeka yardımıyla yazıldı. Hiçbiri kendi alanının bir uzmanı tarafından incelenmedi ve hiçbiri henüz resmî bir test prompt setiyle denenmedi. Sekiz yapay zeka uzmanlığında kod örneklerinin çoğu çalıştırıldı; neyin çalıştırılıp neyin çalıştırılmadığı her birinin README dosyasında yazıyor. Çıktılarını profesyonel tavsiye olarak değil, iyi yapılandırılmış bir başlangıç noktası olarak değerlendirin. Bu işleri yapan kişilerden gelecek inceleme ve düzeltmeler memnuniyetle karşılanır.
+> **Durum: erken taslaklar, uzman incelemesinden geçmedi.** Bu skill'ler yapay zeka yardımıyla yazıldı. Hiçbiri kendi alanının bir uzmanı tarafından incelenmedi ve hiçbiri henüz resmî bir test prompt setiyle denenmedi. Sekiz yapay zeka uzmanlığında ve beş oyun sanat stüdyosu skill'inde kod örneklerinin çoğu çalıştırıldı ya da tip denetiminden geçirildi; neyin çalıştırılıp neyin çalıştırılmadığı her birinin README dosyasında yazıyor. Çıktılarını profesyonel tavsiye olarak değil, iyi yapılandırılmış bir başlangıç noktası olarak değerlendirin. Bu işleri yapan kişilerden gelecek inceleme ve düzeltmeler memnuniyetle karşılanır.
 
 ## Skill'ler
 
@@ -35,6 +35,11 @@ Hedef, her meslek için profesyonel düzeyde bir skill. Yenileri düzenli olarak
 | [**Sales Manager**](skills/sales-manager/) | Satış | Kime satılacağına karar verir, görüşmeleri dürüstçe başlatır, sunmadan önce keşfeder, her fırsatı alıcıyla yazılı bir plan üzerinden yürütür, satış hattını doğru tutar ve kanıttan tahmin yapar. | [EN](skills/sales-manager/README.md) · [TR](skills/sales-manager/README.tr.md) |
 | [**Customer Support Manager**](skills/customer-support-manager/) | Müşteri desteği | Önce asıl soruyu yanıtlar, etki ve aciliyete göre önceliklendirir, yeniden üretilebilir bir dosyayla üst seviyeye aktarır, tekrarlanan her yanıtı bir kez yazıya döker, kaliteyi ölçer ve temasları düzeltmeye çevirir. | [EN](skills/customer-support-manager/README.md) · [TR](skills/customer-support-manager/README.tr.md) |
 | [**Software Developer**](skills/software-developer/) | Yazılım geliştirme | Yazmadan önce kod tabanını okur, işe yarayan en küçük değişikliği yapar, testlerini birlikte yazar, çalıştırarak kanıtlar ve neyin doğrulanıp neyin doğrulanmadığını dürüstçe raporlar. | [EN](skills/software-developer/README.md) · [TR](skills/software-developer/README.tr.md) |
+| [**Game Art Director**](skills/game-art-director/) | Oyun sanat yönetimi | Ölçülebilir görsel kuralları (değer katmanları, tek ışık, tek projeksiyon, piksel ızgarası, tipografi, yasaklı kalıplar) sabitler ve oyunun içe aktardığı dosyalara yazar: art bible, tema token'ları, varlık manifesti, görsel ve 3D üreticiler için stil bloğu. Renk eşliğini ve kontrastı bir script ile denetler. | [EN](skills/game-art-director/README.md) · [TR](skills/game-art-director/README.tr.md) |
+| [**Game UI Implementer**](skills/game-ui-implementer/) | Oyun arayüzü | HUD, menü ve envanterleri token'lardan, çalışan oyunun içine kurar: her kontrol durumu, gamepad ve klavye gezinmesi, güvenli alanlar, ölçekleme ve çeviriye hazır metin. | [EN](skills/game-ui-implementer/README.md) · [TR](skills/game-ui-implementer/README.tr.md) |
+| [**Game 2D Asset Forge**](skills/game-2d-asset-forge/) | 2D ve pixel art | Sprite, tile ve ikonları bir sonraki çalıştırmada görünecek şekilde kodla çizer ya da Midjourney, FLUX ve ComfyUI promptlarını, bırakılan PNG'yi çalıştıran yükleyicilerle birlikte yazar; dosya gelene kadar yedek görsel çalışır. | [EN](skills/game-2d-asset-forge/README.md) · [TR](skills/game-2d-asset-forge/README.tr.md) |
+| [**Game 3D Pipeline**](skills/game-3d-pipeline/) | 3D sanat ve hat | Sahnede stilize 3D, kalibre materyaller ve düzgün bir ışık düzeni kurar; Meshy, Tripo ya da Blender'dan gelen GLB modelleri doğru ölçek, pivot ve yönle içe aktarır. | [EN](skills/game-3d-pipeline/README.md) · [TR](skills/game-3d-pipeline/README.tr.md) |
+| [**Game Tech Artist**](skills/game-tech-artist/) | Teknik sanat | Tam motor ve pipeline'a göre shader, VFX, post-processing ve oyun hissi (trauma sarsıntısı, hit-stop, hit flash, squash and stretch); gerçek olaylara bağlı ve kare bütçesi içinde. | [EN](skills/game-tech-artist/README.md) · [TR](skills/game-tech-artist/README.tr.md) |
 
 > [!WARNING]
 > **Bedside (doktor skill'i): hiçbir hekim tarafından incelenmedi.** Hekim olmayan biri tarafından yapay zeka yardımıyla yazıldı ve klinik olarak doğrulanmadı. Tıbbi cihaz değildir, tanı koymaz, tedavi etmez; doktorun, eczacının veya acil servisin yerini tutmaz. Acil durumda bulunduğunuz ülkenin acil numarasını arayın (Türkiye'de 112). Kullanmadan önce [Yasal uyarı](skills/bedside-doctor/DISCLAIMER.tr.md) metnini okuyun.
@@ -77,6 +82,20 @@ Sahip (insan; para, insanlar, hukuki konular ve dışarıya çıkan her şeyde s
 
 Her biri sıradan bir skill olarak tek başına çalışır. Onları ekip yapan, her rolün taşıdığı ortak bir dosyadır: `references/team-protocol.md`. Brief'in nasıl alınacağını, işi alt ajanlara dağıtmanın ne zaman karşılığını verip ne zaman vermediğini, bir brief şablonunu, dönen işin nasıl inceleneceğini, geçmeden hiçbir şeyin çıkmadığı kalite kapısını, yukarıya nasıl rapor verileceğini ve her zaman insan sahibine giden konuları (harcama, yayımlama, silme, hukuki olan her şey) anlatır. [HR Partner](skills/hr-partner/) skill'i de insanlarla ilgili konularda aynı ofise uyar.
 
+## Oyun sanat stüdyosu: beş rol, tek art bible
+
+Skill'lerden beşi, her motorda (Godot, Unity, Three.js, Phaser, PixiJS, Canvas) ve her stilde (pixel art, izometrik, low-poly, korku, terminal arayüzü) çalışan küçük bir sanat departmanıdır. Önce sanat yönetmeni çalışır ve oyunun deposuna üç dosya yazar; diğer dördü bunları okur, böylece stil bir kez anlatılır ve her ekran, sprite, model ve efekt ona uyar.
+
+```text
+Game Art Director  ->  docs/art-bible.md  +  tema token dosyası (kod)  +  docs/asset-manifest.json
+                            |
+        ┌───────────────────┼────────────────────┬───────────────────┐
+  Game UI Implementer  Game 2D Asset Forge  Game 3D Pipeline  Game Tech Artist
+  menü, HUD            sprite, tile         model, ışık       shader, VFX, his
+```
+
+Ortak dosyaları `references/studio-protocol.md`: hangi dosya kimin, manifest şeması, bir rolün diğerinden nasıl değişiklik isteyeceği ve neyin her zaman size döneceği (üretici kredisi harcamak, lisanslar, kendi çiziminizin değiştirilmesi, yapay zeka beyanı). Her biri tek başına da çalışır. Kod tarifleri tip denetiminden geçirildi (three.js r188, PixiJS 8, Phaser 4 ile TypeScript) ya da çalıştırıldı (Python; GDScript ve shader'lar Godot 4.7.2'de); neyin çalıştırılmadığı her README'de yazıyor.
+
 ## Skill'lerin ortak yanları
 
 - **Bilgi değil yöntem.** Her skill Claude'a bir uzmanın nasıl çalıştığını öğretir (ne sorulur, hangi sırayla, ne asla atlanmaz); ezberden okunacak bir liste vermez.
@@ -90,7 +109,7 @@ Her biri sıradan bir skill olarak tek başına çalışır. Onları ekip yapan,
 
 Her skill kendi başına eksiksiz bir klasördür. Yalnızca istediklerinizi kurun.
 
-**Claude Code eklentisi (tek komut, yirmi iki skill'in hepsini kurar)**
+**Claude Code eklentisi (tek komut, yirmi yedi skill'in hepsini kurar)**
 
 ```text
 /plugin install profession-skills --marketplace SIEM-06/claude-profession-skills
@@ -131,6 +150,13 @@ cp -r skills/finance-manager/tr      ~/.claude/skills/finans-muduru
 cp -r skills/sales-manager/tr        ~/.claude/skills/satis-muduru
 cp -r skills/customer-support-manager/tr ~/.claude/skills/musteri-destek-muduru
 cp -r skills/software-developer/tr   ~/.claude/skills/yazilim-gelistirici
+
+# oyun sanat stüdyosu
+cp -r skills/game-art-director/tr   ~/.claude/skills/oyun-sanat-yonetmeni
+cp -r skills/game-ui-implementer/tr ~/.claude/skills/oyun-arayuz-gelistiricisi
+cp -r skills/game-2d-asset-forge/tr ~/.claude/skills/oyun-2d-varlik-atolyesi
+cp -r skills/game-3d-pipeline/tr    ~/.claude/skills/oyun-3d-hatti
+cp -r skills/game-tech-artist/tr    ~/.claude/skills/oyun-teknik-sanatcisi
 ```
 
 İngilizce sürümler için `tr/` yerine skill'in ana klasörünü kopyalayın (ayrıntılar [İngilizce README](README.md) içinde).
